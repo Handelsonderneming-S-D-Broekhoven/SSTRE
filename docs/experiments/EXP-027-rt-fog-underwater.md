@@ -12,7 +12,7 @@ Status: engine fix implemented and built; visual validation pending (see Coverag
 - [SRC] RTGL1 (version in use) has no fog, volumetric or in-scattering parameter. The only medium effect is Beer-Lambert transmittance `exp(-d * extinction)` for water (`waterExtinction`), plus refraction index. It is absorption only: no fog colour, no brightening, and it also switches on water refraction. Mapping SE1 fog/haze onto it would reproduce exactly the darkening beyond ~20 m that preview2 removed (EXP-018 A1).
 
 ## Change (RDF-010, branch `m01/fog`, TFE and TSE identical)
-New cvar `srt_iUnderwaterMediumMode`: 0 = previous behaviour (water medium only from the haze flag); 1 (default) = water medium also when the viewer sector content type is neither breathable nor flyable; 2 = content type only. Haze stays off by default; the far-field brightness of EXP-018 A1 is unaffected because only sectors that are not breathable air are affected. No per-world, per-texture or per-level data.
+New cvar `srt_iUnderwaterMediumMode`: 0 = previous behaviour (water medium only from the haze flag); 1 = water medium also when the viewer sector content type is neither breathable nor flyable; 2 = content type only. Default is 0 (see result). Haze stays off by default; the far-field brightness of EXP-018 A1 is unaffected because only sectors that are not breathable air are affected. No per-world, per-texture or per-level data.
 
 ## RDF-006 decision
 Not implementable without RTGL1 shader work, so no `srt_iLegacyFogMode` was added. Design options for the lead:
@@ -23,7 +23,8 @@ Recommendation: A, behind a cvar, default off, with a far-field brightness regre
 
 ## Coverage
 - Built (Windows Release x64): TFE, TSE, exit 0.
-- Visual validation of `tse-sky-1_1m0` and `tfe-water-09m5` (rt-enh before/after, vk-enh reference): queued on the GPU lock; see the status file for the result.
+- Executed: `tse-sky-1_1m0`, vk-enh and rt-enh reused from the R1 ledger, rt-enh with mode 1 run now. Result: the water medium engages (viewer sector detected), but the frame is near black (mean luma 3.4 vs 54.8 RT before and 31.7 Vulkan) because RTGL1 water extinction at the tuned density multiplier (5) absorbs everything; the tint is not the raster's. Default therefore kept at 0. A usable underwater look needs a lower density for the underwater case (follow-up) or the fog composite of option A.
+- Not run: `tfe-water-09m5` (TFE), by cost; TFE code is identical.
 - Not run: other levels, original textures, OpenGL/Vulkan (the change is RT-only).
 
 ## Performance
