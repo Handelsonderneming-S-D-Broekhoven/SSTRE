@@ -5,16 +5,16 @@
 | Track | INT (Integration) |
 | Stage | M0.1, **release** stage of the staged-testing policy (owner issue #26): the full matrix runs here |
 | Work package | POC-92 Preview3 assembly, packaging, docs, acceptance |
-| Register | RDF-001, 002, 003, 005, 010, 011, 014, 015, 019 (status updates in [rendering-defects.md](../rendering-defects.md)) |
-| Engine branch | SSTRE-Engine `m01/integration` @ `f68cca28` from `sprint2/integration` @ `7eeed884` (local, not pushed) |
-| RTGL1 | fork `m01/fxp-rtgl1` @ `243b8ee`, rebuilt by INT (local branch `m01/int-rtgl1` at the same commit) |
-| Patch series | SSTRE-Engine `feature/m01-series` (from `feature/integrated-series` @ `2ef1cfec`), 60 patches, local |
+| Register | RDF-001, 002, 003, 005, 010, 011, 014, 015, 019, new RDF-022 (status updates in [rendering-defects.md](../rendering-defects.md)) |
+| Engine branch | SSTRE-Engine `m01/integration` @ `84fa4d1d` (tree `a1bfa43d`) from `sprint2/integration` @ `7eeed884` (local, not pushed); the release-stage matrix ran at `f68cca28` (before FOGA), see §5.7 |
+| RTGL1 | fork `m01/foga-rtgl1` @ `ae157d8` (= FXP `243b8ee` + copyright fix `df67d6b` + FOGA distance fog `ae157d8`), rebuilt by INT (local branch `m01/int-rtgl1`) |
+| Patch series | SSTRE-Engine `feature/m01-series` @ `481f55b4` (from `feature/integrated-series` @ `2ef1cfec`): classic-vk 62 patches, rtgl1 10 patches; local |
 | Date | 2026-11-28 |
 | Status | partial: the candidate is built, assembled and passes the runtime, regression and packaging checks; P3-2 fails, P3-3/P3-4/P3-10/P3-11 are only partly covered, P3-12 is E3's (open); see §6 |
 
 ## 1. Summary
 
-- **24 commits from six M0.1 tracks** are integrated on `m01/integration` (LIGHT 5, UI1 1, WPN 3, FXP 6, FXT 7, FOG 2). One textual conflict (`RT_Particle_Flush`, FXT vs FXP), resolved with the rule in EXP-022 A1. No other conflict; FXT2's storm scale and LIGHT's light conversion touch different paths of `RTLights.cpp` and compose. The FOGA slot is open.
+- **26 commits from seven M0.1 tracks** are integrated on `m01/integration` (LIGHT 5, UI1 1, WPN 3, FXP 6, FXT 7, FOG 2, FOGA 2). Two textual conflicts: `RT_Particle_Flush` (FXT vs FXP, rule of EXP-022 A1) and the camera-sector checks in `Scene.*`/`RTModelCulling.cpp` (FOG vs FOGA, both kept). FXT2's storm scale and LIGHT's light conversion touch different paths of `RTLights.cpp` and compose. FOGA's `srt_iLegacyFogMode` stays default 0 (null fog parameters: RTGL1 behaviour unchanged); per-sector fog parity is deferred until after Preview3 (lead decision).
 - **Two FXP commits carried build outputs** (48 generated sources and `Engine/Release` artifacts added by `0a85734c`, plus a changed `Engine.exp` in `2a0d050a`). They broke the clean Linux build (Windows paths and `io.h` in generated scanners). The integrated commits drop them; the commit messages say so. No source line changed.
 - **Builds:** Windows Release x64 TFE and TSE exit 0, Linux clean container build rc 0 (20 binaries), RTGL1 rebuilt from `243b8ee` with byte-identical SPIR-V. A local `release-bin` with `manifest.json` and the build `G:\SSTRE-Builds\0.1.0-preview3` (local only, ADR-0006) are assembled.
 - **RDF-019 packaging check:** the assembly rebuilds `OverridenTextures` from scratch and refuses any file that the slice package manifests did not produce. The negative test with the EXP-009 test file is refused.
@@ -52,6 +52,8 @@ Patch numbers refer to the exported series (0001–0036 = preview2, unchanged).
 | 0058 | `9f900b42` | `dede1306` (FXT) | rt(fx): translucent alpha-channel model surfaces keep the blended path (srt_iTranslucentModelMode) |
 | 0059 | `e6171323` | `04d0c311` (FOG) | rt(media): water medium from the camera sector content type, independent of haze |
 | 0060 | `f68cca28` | `c5390ebf` (FOG) | rt(media): keep srt_iUnderwaterMediumMode default 0 until underwater extinction is tuned |
+| 0061 | `5c7017d6` | `b242cec8` (FOGA) | rt(fog): srt_iLegacyFogMode maps SE1 fog/haze to RTGL1 distance fog (TFE+TSE) |
+| 0062 | `84fa4d1d` | `d46b5343` (FOGA) | rt(fog): diagnostics for srt_iLegacyFogMode (TFE+TSE) |
 
 Every integrated commit keeps its original message and gets a `(from m01/<track> <sha>)` line before the trailers. TSE tuning-file rule (VS-E): `comm -23` of the `.tex` lines TSE vs TFE is empty (57/57).
 
@@ -59,6 +61,7 @@ Every integrated commit keeps its original message and gets a `(from m01/<track>
 
 | Where | Tracks | Resolution |
 |---|---|---|
+| `Scene.h`, `Scene.cpp`, `RTModelCulling.cpp` (TFE and TSE) | FOG `04d0c311` vs FOGA `b242cec8` (FOGA was based on `m01/fxp`, without FOG) | Additive conflicts (underwater flag vs viewer fog/haze parameters, and the two per-sector checks `RT_CheckViewerUnderwater` / `RT_CheckViewerFogHaze`): both sides kept, in that order. The two features read the same camera sectors independently |
 | `RTParticles.cpp` `RT_Particle_Flush` (TFE and TSE) | FXT `ea90c65c` vs FXP `0a85734c` | Textual conflict. Merged as in EXP-022 A1: `isAlphaTested = (forced && !(srt_iAdditiveEffectMode > 0 && additive)) \|\| (srt_bParticleColorFix && PBT_TRANSPARENT)`, `isRasterized = isSky \|\| !isAlphaTested`; FXP's statistics and FXT's census call both kept |
 | `RTLights.cpp` directional light; `SSRT.cpp` `skyColorMultiplier` | FXT2 `63e2b2b8` (storm scale) vs LIGHT | No textual conflict. The storm scale multiplies the sun colour (`sunIntensity × storm × (1 − clouds)`) and the sky multiplier. LIGHT changed the spherical/legacy light path, the counters and the light budget, not the directional light. The two compose. Open point for LIGHT/FXT (not a merge decision): legacy point lights are not scaled by the storm, and auto exposure partly undoes the storm darkening |
 | `SetAdjusters()` (`SeriousSam.cpp`) and `GetViewmodelFOV` | UI1 `9cafcd29` vs WPN `fb87d08f` | No conflict; both changes kept. The proposed world-FOV/HUD Hor+ rule for RDF-016 is **not** applied and stays open |
@@ -68,15 +71,15 @@ Every integrated commit keeps its original message and gets a `(from m01/<track>
 
 | Item | Value |
 |---|---|
-| Engine | `m01/integration` @ `f68cca28` (tree `a3ca0daa`), base `7eeed884` |
-| Windows | VS 2022, MSVC 14.35.32215 (v143), Windows SDK 10.0.22000.0, MSBuild Release\|x64, `/p:UseOfMfc=false`, Vulkan SDK 1.4.363.0, trusted WinFlexBison 2.5.25; TFE 141 s, TSE 82 s, exit 0 |
-| Linux | Docker `ubuntu:22.04@sha256:b000e69a…`, gcc 11.4, CMake Release (`SE1_RAYTRACING=0`); rc 0, 120 s, 20 files |
-| RTGL1 | `m01/fxp-rtgl1` @ `243b8ee` (from `sprint2/rtgl1-sstre` `0eb4c4a`, upstream v1.1.0), RelWithDebInfo, Ninja, DLSS off, CMake 4.4.4, MSVC 14.35.32215, glslc (shaderc v2026.4); 46 SPIR-V files byte-identical to FXP's package, DLL rebuilt (differs only by build metadata [ASM]) |
-| release-bin | 144 files + `manifest.json` (local); name "SSTRE Classic-VK integrated engine 0.1.0-preview3 (m01/integration f68cca28 …)" |
+| Engine | `m01/integration` @ `84fa4d1d` (tree `a1bfa43d`), base `7eeed884`; earlier candidate `f68cca28` (tree `a3ca0daa`) |
+| Windows | VS 2022, MSVC 14.35.32215 (v143), Windows SDK 10.0.22000.0, MSBuild Release\|x64, `/p:UseOfMfc=false`, Vulkan SDK 1.4.363.0, trusted WinFlexBison 2.5.25; at `84fa4d1d` from a clean LF checkout: TFE 106 s, TSE 101 s, exit 0 |
+| Linux | Docker `ubuntu:22.04@sha256:b000e69a…`, gcc 11.4, CMake Release (`SE1_RAYTRACING=0`); rc 0, 160 s, 20 files (at `84fa4d1d`) |
+| RTGL1 | `m01/foga-rtgl1` @ `ae157d8` (on `df67d6b`, `243b8ee`, from `sprint2/rtgl1-sstre` `0eb4c4a`, upstream v1.1.0), RelWithDebInfo, Ninja, DLSS off, CMake 4.4.4, MSVC 14.35.32215, glslc (shaderc v2026.4); 47 SPIR-V files byte-identical to FOGA's package (at `243b8ee`: 46, identical to FXP's). The lead named `df67d6b`; the fog API the engine needs is in its child `ae157d8`, the tip of `m01/foga-rtgl1` |
+| release-bin | 146 files + `manifest.json` (local), engine `84fa4d1d` |
 | Assets | slice-v1 overlaid with A3's slice-v2 candidate (same file set; 14 changed effect entries). KTX2 validation of the 14 changed overrides passed, all checksums verified; the slice-v2 textures loaded in the showcase runs without texture errors |
 | Build hygiene | no logs, saves, profiles or persistent settings in the build (checked by the assembly script); tests clean up after themselves |
 
-Note for reproducers: create the engine worktree **and** `git archive` with `core.autocrlf=false`. A worktree checked out with the system default (`autocrlf=true`) and then reset leaves CRLF files that `git status` reports as clean. That broke the Linux archive and made `sstre_patches.py export` fail on patch 0013 (`diff-tree` reads stat-clean worktree files). The Windows binaries of this candidate were compiled from that CRLF checkout of the same commit (line endings only; MSVC output is unaffected [ASM]); the Linux build and the patch series use the clean LF tree.
+Note for reproducers: create the engine worktree **and** `git archive` with `core.autocrlf=false`. A worktree checked out with the system default (`autocrlf=true`) and then reset leaves CRLF files that `git status` reports as clean. That broke the Linux archive and made `sstre_patches.py export` fail on patch 0013 (`diff-tree` reads stat-clean worktree files). The first Windows build (`f68cca28`) was compiled from such a CRLF checkout (line endings only); the `84fa4d1d` build is from a clean LF checkout.
 
 ## 5. Release-stage validation
 
@@ -114,7 +117,7 @@ Mean luminance (0–255) and near-black fraction of the window capture.
 
 | Check | Result |
 |---|---|
-| FXT lightning A/B rerun with gamma blending on (TSE `1_0` storm, 24 frames 30–76 s, `srt_bRasterGammaBlend` 1 vs 0, Vulkan) | bolts are blended additive lines in RT with gamma blending on and off; no outlined texture; the storm flash darkens/brightens the RT scene; gamma on vs off differ only slightly in these frames. Verdict: pass for the automated part; the lead's P3-5 review is pending |
+| FXT lightning A/B rerun with gamma blending on (TSE `1_0` storm, 24 frames 30–76 s, `srt_bRasterGammaBlend` 1 vs 0, Vulkan) | bolts are blended additive lines in RT with gamma blending on and off; no outlined texture; the storm flash darkens/brightens the RT scene; gamma on vs off differ only slightly in these frames. **Lead review (2026-11-28): pass** — the bolts are thin glowing arcs |
 | Chainsaw in first person, TSE `1_2` RT (WPN P4 recipe) | chainsaw drawn without the black bar, its debris particles drawn (RDF-005, RDF-015) |
 
 ### 5.4 Vulkan and OpenGL regression (same checkpoints)
@@ -143,6 +146,19 @@ All 16 preview3 raster cells are within 0.1 of preview2 (where measured); watchd
 
 The rule was: flip the default only if both are closer to `vk-enh`. TFE moves away, so `srt_iUnderwaterMediumMode` stays 0 and no tuning data commit is made. [ASM] TFE `09_Sewers` has its own `water_extinction`; lowering the density in `[defaults]` clears the water further and auto exposure brightens it. A per-campaign value (TSE only) is the likely next step for FOG.
 
+### 5.7 After the FOGA merge (`84fa4d1d`, targeted RT reruns)
+
+Lead scope: one rebuild (build-all, release-bin, assembly), then only the fog checkpoints in mode 0 and one RT smoke per game. The full RT acceptance rerun follows the LIGHT3 exposure work.
+
+| Check | Result |
+|---|---|
+| `tse-sky-1_1m0`, `tfe-water-09m5` corrected RT, `srt_iLegacyFogMode` 0 | luma 66.3 / 58.9, the same as at `f68cca28` (66.4 / 58.9): mode 0 leaves RT unchanged |
+| `tfe-fog-10m6`, `tse-haze-3_3m5` corrected RT, mode 0 | luma 142.3 / 94.1; watchdog ok, 0 RTGL1 errors (no fog, as preview2: RDF-006) |
+| RT launcher to the menu, TFE and TSE | 2/2, 0 errors |
+| Assembly | RDF-019 check passed again (139 / 2 / 271 / 1 overrides); no state files |
+
+Coverage: executed (ledger `INT` auto entries of 2026-11-29 00:1x); the rest of §5 is reused from `f68cca28`, because FOGA's code path is off at mode 0 [SRC] and the raster paths are unchanged.
+
 ### 5.6 Coverage
 
 | Run set | Status | Ledger |
@@ -162,10 +178,10 @@ The rule was: flip the default only if both are closer to `vk-enh`. TFE moves aw
 | # | Verdict | Evidence / coverage |
 |---|---|---|
 | P3-1 | **pass** on 4 lit interiors (2 per campaign) | §5.2; RDF-001 verified |
-| P3-2 | **fail** | `tfe-corr-03m8` 3.7×, `tse-cave-3_1m20` 2.1× raster; exposure policy (EXP-020 open item 4); lead review required |
+| P3-2 | **fail** at `84fa4d1d` | `tfe-corr-03m8` 3.7×, `tse-cave-3_1m20` 2.1× raster; exposure policy (EXP-020 open item 4). Lead: assigned to LIGHT3 (`srt_iExposureMode`, `m01/light3`); final rebuild and full RT rerun after it |
 | P3-3 | partial | 0 added light entries, cave override removed; 3 non-showcase levels per campaign checked for P3-1, but P3-2 fails on them |
 | P3-4 | partial | white boxes gone on `tse-vol-2_4m1` (plus FXT's 1_1/1_2 checks, EXP-021); the full light-volume set and the lead's review are open |
-| P3-5 | pass pending lead review | §5.3; RDF-003 verified |
+| P3-5 | **pass** (lead review of the 1_0 storm sheet, 2026-11-28) | §5.3; RDF-003 verified; the other 7 configurations were reviewed by FXT (EXP-021) |
 | P3-6 | reused | A3 EXP-023: the 13 effect textures of slice-v2 were re-processed with the alpha-safe effect recipe (no fallback); slice-v2 is in the build, KTX2-validated and loaded without errors |
 | P3-7 | partial pass | outdoor foliage within 3 % of preview2 RT; underwater stays as preview2 (RDF-010); glass/fog checkpoints not in the set |
 | P3-8 | partial | 0 new blocking particle defects in the runs; emitted-count comparison reused from EXP-022 (census), not re-run |
@@ -182,9 +198,10 @@ UI-1..UI-6: not re-run here (UI1 EXP-024 covers them at `9cafcd29`, which is int
 - **Proposed new entry (for R1/lead):** "RT auto exposure lifts intentionally dark interiors 2–4× above raster" (S2, LIGHT, POC-76/79, blocks P3-2). Checkpoints `tfe-corr-03m8`, `tse-cave-3_1m20`; also flattens the `2_4` light shafts. Candidate fix: exposure policy (EXP-020 open item 4), for example a lower adaptation target or raster-referenced exposure.
 - RDF-010 underwater: default 0; per-campaign density needed (§5.5).
 - RDF-016: the world-FOV/HUD Hor+ rule is not applied (open, UI1/WPN).
-- RDF-006 (RT fog/haze): FOGA not yet integrated (slot open).
+- RDF-006 (RT fog/haze): FOGA's distance fog is integrated behind `srt_iLegacyFogMode` (default 0); per-sector parity deferred after Preview3.
+- **RDF-022 (new, LIGHT):** TSE `2_1` marker 1 renders black in RT (preview2 and the FOGA build without LIGHT); possibly related to the old 15.8 FPS `2_1` reading; not yet checked on the candidate.
 - RDF-013: outdoor RT still brighter than raster (`tfe-out-06m2` 154 vs 111).
-- Patch series: patch 0043 (WPN `fb87d08f`) touches the flagged TFE file `PlayerWeapons.es` (EXP-004 H6) and **needs the lead's review** (`REVIEWED-FLAGGED.json`). The series was exported with `--allow-flagged` locally; `check` without it reports this 1 error.
+- Patch series: 0043 (WPN, flagged TFE `PlayerWeapons.es`) was reviewed by the lead (`REVIEWED-FLAGGED.json`, `e1aee03c`). Re-exported without `--allow-flagged`: classic-vk 62 and rtgl1 10 patches (new rtgl1 0008–0010 = the SSTRE fork commits), round trips equal the source trees (`a1bfa43d`, `1c197239`); `check` 79 patches, 0 errors; GATE-05 ok; pre-push guard ok.
 - Harness notes for R1: the reuse key of `r1-compare.ps1` does not include `-FixBase`. TFE `01` and TSE `1_0` do not start in NETRICSA, so an ESC there opens the game menu.
 
 ## 8. Procedure (reproducible, local scripts in `G:\sstre-tmp\int\scripts\`)

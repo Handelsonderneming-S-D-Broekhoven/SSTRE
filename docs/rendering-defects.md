@@ -53,6 +53,7 @@ Side exits: `deferred` (to Preview4 or a later stage, with reason), `wont-fix` (
 | [RDF-019](#rdf-019-tfe-weapon-shows-a-magentacyan-checker-texture-in-rt-test-override-shipped-in-preview2) | TFE weapon shows a checker test texture in RT (test override shipped) | TFE | RT | asset-processing (packaging) | S2 | verified | Integration | POC-92 |
 | [RDF-020](#rdf-020-flashlight-hint-shown-in-tfe-rt-although-tfe-has-no-flashlight-binding) | Flashlight hint shown in TFE RT without a binding | TFE | RT | engine | S3 | triaged | engine-other | — |
 | [RDF-021](#rdf-021-blue-light-beam-effect-at-the-end-of-the-tse-3_3-corridor-missing-in-rt) | Blue light-beam effect missing in RT (TSE 3_3) | TSE | RT | engine | S3 | triaged | FXT (R1 proposal) | POC-80 |
+| [RDF-022](#rdf-022-tse-2_1-marker-1-renders-black-in-rt) | TSE `2_1` marker 1 renders black in RT | TSE | RT | engine (RT layer) [ASM] | S2 | new | LIGHT | POC-76 |
 
 ## Entry template
 
@@ -523,3 +524,24 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Owner track / POC | FXT (R1 proposal), POC-80 |
 | Status | triaged (2026-11-28) |
 | Links | RDF-002, [EXP-025](experiments/EXP-025-rendering-audit.md) |
+
+### RDF-022: TSE 2_1 marker 1 renders black in RT
+
+| Field | Value |
+|---|---|
+| ID | RDF-022 |
+| Reported | 2026-11-28, FOGA comparison run, filed by INT ([EXP-028](experiments/EXP-028-preview3-integration.md)) |
+| Reproduction | TSE `2_1_Ziggurrat`, coop marker 1, frozen frame (R1 harness): SSTRE Vulkan raster luma 36.1 with 27 % near-black pixels; RT (preview2 `rt-enh`) luma 0.9 with 99 % near-black; the FOGA build (`m01/foga`, without LIGHT's light conversion) is identical (0.9 / 99 %). Not yet checked on the Preview3 candidate with LIGHT's conversion |
+| Campaign | TSE |
+| Renderer | RT; Vulkan raster as intended |
+| Affected class | world lighting at the level start (classes to be listed) |
+| Kind | engine (RT layer) [ASM] |
+| Severity | S2: a whole start area unplayably dark (same symptom as RDF-001) |
+| Suspected root cause | [ASM] the same missing legacy light contributions as RDF-001; possibly related to the old low TSE `2_1` RT frame rate (15.8 FPS, RD-014), for example a light or geometry budget overflow in this level |
+| Confirmed root cause | not yet |
+| Proposed universal correction | as RDF-001 (no per-level lights) |
+| Regression test | `tse-2_1m1` (to be added to the R1 scene set) `fix` vs `vk-enh`: P3-1 thresholds |
+| Performance implications | to be measured together with the 2_1 frame-rate item |
+| Owner track / POC | LIGHT, POC-76 |
+| Status | new (2026-11-28) |
+| Links | RDF-001, [EXP-028](experiments/EXP-028-preview3-integration.md) |
