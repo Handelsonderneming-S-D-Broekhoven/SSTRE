@@ -76,7 +76,7 @@ Every integrated commit keeps its original message and gets a `(from m01/<track>
 | Assets | slice-v1 overlaid with A3's slice-v2 candidate (same file set; 14 changed effect entries). KTX2 validation of the 14 changed overrides passed, all checksums verified; the slice-v2 textures loaded in the showcase runs without texture errors |
 | Build hygiene | no logs, saves, profiles or persistent settings in the build (checked by the assembly script); tests clean up after themselves |
 
-Note for reproducers: create the engine worktree **and** `git archive` with `core.autocrlf=false`. A worktree checked out with the system default (`autocrlf=true`) and then reset leaves CRLF files that `git status` reports as clean. That broke the Linux archive and made `sstre_patches.py export` fail on patch 0013 (`diff-tree` reads stat-clean worktree files).
+Note for reproducers: create the engine worktree **and** `git archive` with `core.autocrlf=false`. A worktree checked out with the system default (`autocrlf=true`) and then reset leaves CRLF files that `git status` reports as clean. That broke the Linux archive and made `sstre_patches.py export` fail on patch 0013 (`diff-tree` reads stat-clean worktree files). The Windows binaries of this candidate were compiled from that CRLF checkout of the same commit (line endings only; MSVC output is unaffected [ASM]); the Linux build and the patch series use the clean LF tree.
 
 ## 5. Release-stage validation
 
