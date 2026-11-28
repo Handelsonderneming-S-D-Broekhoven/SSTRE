@@ -180,3 +180,26 @@ A3 has finished; slice-v2 (effect-safe) exists. It was not needed here, because 
   - depth convention or timing of those queries against the scene depth;
   - `queries[0].queryId` is read even when no query was created.
   Not reproduced here. **Deferred** (S3, pre-existing in Classic-VK).
+
+## 9. Addendum (FXT2): animated world blendings and translucent effect models
+
+Evidence labels as above. Engine branch `m01/fxt`, three commits after the first round: blend-index census, `srt_iAnimatedBlendMode`, `srt_iTranslucentModelMode`. Both cvars default to 1; 0 restores preview2 behaviour. TFE and TSE code are identical.
+
+### 9.1 Animated world blendings (storm darkening, lightning flash)
+
+- **[SRC]** `WorldBase.es` animates the world blending table every frame by writing `tb_colMultiply`: entries 4–7 pulse, entry 8 ("Wsc blend", storm alpha colour), entry 9 ("Wsc shade", storm shade plus lightning flash) and entries 10–15 drive the pyramid plates.
+- **[SRC]** The RT layer cannot show any of it. Static brush geometry is uploaded once with the layer colour baked in, and `IGNORE_BRUSH_COLOR` forces the RGB of ray-traced layers to white. RTGL1 has no update call for a layer colour.
+- **[EXP]** Census on 1_0 (TSE): entry 9 is a SHADE layer on 98 polygons, and entry 8 an ALPHA layer on 141. The Vulkan raster storm is dark with a lightning flash. RT ran in full daylight.
+- **Cause [SRC+EXP]:** `STXF_BLEND_SHADE` is lighting in SE ("same as used by shadow maps"), not albedo. Multiplying the albedo with the storm colour would darken the surface but leave the sun at full strength.
+- **Fix:** `CustomInfo::GetStormShadeScale()` returns the linear luminance (clamped, gamma 2.2) of blending entry 9. It scales the RT directional light (`RTLights.cpp`) and the sky multiplier (`SSRT.cpp`, `skyColorMultiplier`). White gives 1, so levels without a storm are unchanged. There is no smoothing, so the flash keeps SE's timing.
+- **[EXP]** Same binary, `srt_iAnimatedBlendMode` 0 vs 1, 1_0 RT, original textures. Mean frame luminance over t=30–50 s: mode 0 stays at about 166→126 (full daylight). Mode 1 reads about 76, and shows a flash frame at about 131 (against 76 before and after it) that follows the strike. Cost: one luminance per frame, no GPU work.
+- **Deferred:** true colour-blend entries (4–7 pulses, 10–15 pyramid plates, 8 storm alpha). They need per-frame layer colours on static geometry. Proposal: add `rgUpdateGeometryMaterialColors` to RTGL1, mirroring `WriteStaticGeomInfoMaterials`/`WriteStaticGeomInfoTransform`. It is C++ only, needs no shader change, and the engine would key batches by blending table index. Not built.
+
+### 9.2 TFE blood stains and spills
+
+- **[EXP]** Census (TFE demo 1): `STT_TRANSLUCENT`, alpha channel, not fullbright, class TRACED with alpha test (some with `forceTranslucency`).
+- **Cause [SRC]:** the blood textures are on the `[textures alpha_test]` tuning list. `IsAlphaTestForced` turned the translucent decal into a traced alpha-tested cut-out. At grazing angles on the floor that gives thin, hard-edged, dithered streaks.
+- **Fix:** with `srt_iTranslucentModelMode` 1, a rasterized `STT_TRANSLUCENT` surface with an alpha channel is not forced to alpha test. It keeps the blended path, with SE vertex shading from `srt_iEffectModelShading`.
+- **[EXP]** TFE demo 1, original textures, mode 0 vs 1: mode 0 gives dithered hard-edged green streaks, mode 1 smooth soft-edged blood.
+- **Not reproduced:** the "black" colour. In both runtime types the stains rendered in the blood colour. A black result is likely a traced surface lit from inside the floor. Not verified.
+- **Coverage:** executed one TFE A/B on original textures. The enhanced runtime ran but the camera did not frame comparable blood, so it counts as inconclusive. Raster paths were not touched (only `Engine/Raytracing`).
