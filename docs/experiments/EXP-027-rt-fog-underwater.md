@@ -29,3 +29,17 @@ Recommendation: A, behind a cvar, default off, with a far-field brightness regre
 
 ## Performance
 Cost of the change: one content-type lookup per viewer sector per frame (negligible, CPU). Medium selection is unchanged at the RTGL1 level.
+
+## Follow-up: underwater extinction tuning (EXP-027b)
+Data-only tuning: `water_density_multiplier` (tuning table key, default 5), `srt_iUnderwaterMediumMode = 1`, enhanced textures, R1 harness, GPU lock owner FOG.
+
+| TSE `1_1` start, RT enh, mean luma | 5 (current) | 1.2 | 0.4 | 0.2 | RT before (mode 0) | Vulkan ref |
+|---|---|---|---|---|---|---|
+| luma | 3.4 | 16.3 | 27.6 | **31.4** | 54.8 | 31.7 |
+
+A density multiplier of 0.2 puts TSE `1_1` under water at the Vulkan reference brightness (the earlier RT frame was brighter than raster because it showed sky through vacuum).
+
+TFE `09` (marker 5, under water): RT luma 6.3 with and without the medium change (mode 1, density 0.2), Vulkan 29.9. The frame is black for an unrelated reason (dark sewer lighting, RDF-001); the medium setting does not change it, so it cannot confirm the tuning.
+
+Decision: the TFE scene is not closer to Vulkan, so the default of `srt_iUnderwaterMediumMode` stays 0. Best value found: mode 1 with `water_density_multiplier = 0.2` for TSE. Re-check TFE `09` after the lighting fixes (RDF-001) and then flip the default in one commit with the density entry in the TSE `[defaults]` tuning.
+Not run: other underwater levels; FPS (the medium type is unchanged at RTGL1 level).
