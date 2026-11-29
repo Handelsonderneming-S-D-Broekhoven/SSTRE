@@ -358,7 +358,7 @@ This track does not edit ADRs. Proposed new ADRs and amendments:
 
 | Proposal | Content | Evidence |
 |---|---|---|
-| ADR-0010 Performance target and measurement policy | definition of the 100 FPS target (hardware, 1440p, "High" profile, upscaled pack); N/S/T/FG separation, FG never counts; whether T may satisfy the target; no silent quality reductions; settings registry; stop rule and budget | RD-014 |
+| [ADR-0010](adr/0010-performance-target-and-measurement-policy.md) Performance target and measurement policy (draft, proposed) | definition of the 100 FPS target (hardware, 1440p, "High" profile, upscaled pack); N/S/T/FG separation, FG never counts; whether T may satisfy the target; no silent quality reductions; settings registry; stop rule and budget | RD-014 |
 | ADR-0011 RTGL1 baseline and fork policy | stay on the v1.1.0 clean-room fork or move to `hl1`; generic features (hex-tiling, terminator fix) as self-contained RTGL1 patches; rules for upstream contributions | RD-005, RD-011, RD-014, POC-42 |
 | ADR-0012 Input abstraction | SDL3 (zlib) as the PC backend behind an engine-owned, platform-neutral interface; WinMM path replaced; compatibility layer for original controls; no Steamworks SDK in the GPL engine | RD-012 |
 | ADR-0013 Material/PBR data contract (or an ADR-0009 amendment) | map set, packing, constant values, quality profiles, hex-tiling eligibility fields | RD-005 §6, RD-011 |
