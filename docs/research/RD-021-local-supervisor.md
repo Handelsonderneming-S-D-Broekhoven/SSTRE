@@ -5,7 +5,7 @@
 | Dossier | RD-021 |
 | Author | Track SUP, 2026-11-29 |
 | Date | 2026-11-29 |
-| Status | **Draft (design only).** Written while a quiet-mode GPU benchmark (track E3) held the machine. Nothing was run except `python -I -m py_compile` on the skeleton: no sampler, no daemon, no tests, no overhead measurement. Every cost figure below is an estimate **[ASM]** until the §15 measurements exist. |
+| Status | **Draft.** Design written while a quiet-mode GPU benchmark (track E3) held the machine. Evidence so far (§14.1): the pure-core suite passes (46/46), and the real-process suite passed 7/7 once. **Not yet measured:** missed-completion latency (the first run's latency figure was invalid, a test bug since fixed), the idle overhead profile and the benchmark A/B. These wait for the end of the owner runtime hold of 2026-11-29 17:26 CET. Every cost figure below is an estimate **[ASM]** until the §15 measurements exist. |
 | Origin | Owner [issue #58, comment 7258633875](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/58#issuecomment-7258633875) and [issue #68](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/68); work package POC-125 ([backlog](../backlog.md)). A standing operations track, not a Preview3 or M1 gate. |
 | Skeleton | Local only, not in the repository: `G:\sstre-tmp\sup\src\` (`sstre_job.py`, `sstre_supervisor.py`, `sup_reconcile.py`, `sup_sampler.py`, `sup_common.py`, `tests\`). Python stdlib, `python -I`, ASCII. |
 | Related | [RD-008](./RD-008-testing-release.md), [RD-014](./RD-014-rt-performance.md) (benchmark protocol), [testing policy](../policies/testing-policy.md), [GitHub communication policy](../policies/github-communication.md) |
@@ -31,6 +31,8 @@ Evidence labels: **[SRC]** read in a local script (path), **[INC]** observed inc
 | M5 | GitHub poller `lead\gh\gh-poll2.py` [SRC] | Durable cursor + dedup store, one stdout line per new or edited event, `heartbeat.txt` every cycle, `GH-POLL-HEARTBEAT` line hourly | Its output reaches the lead only if the lead runs it under a streaming Monitor. |
 | M6 | Status files `status\*.md` | Human-readable resume state per track | Not machine-readable. |
 | I1 | **Incident 1** [INC] | The poller was started as a background task, which notifies only on exit, so owner events went unsurfaced for about 1 h. | Delivery channel not supervised. |
+| I3 | **Incident 3** [INC], 2026-11-29 | Queue ticket `20261129T162023942_DSRV-SEC_14748` (17:20:23 CET) was not pruned: Windows reused PID 14748 for `GameBarPresenceWriter` (started 17:29:24), and `PruneDead` checks the PID only. The lead pruned it by hand (logged in `gpu-lock.log`). | Liveness by PID alone is wrong after PID reuse; the same applies to `owner.txt` and `quiet.txt`. |
+| I4 | **Owner runtime hold** [INC], 2026-11-29 17:26 CET | The lead set the marker `locks\OWNER-HOLD.txt` (owner directive on #58): no new GPU or runtime jobs until the owner releases it explicitly, with no timeout. | `gpu-lock.ps1` does not know the marker, so queued waiters would still acquire. |
 | I2 | **Incident 2** [INC] | E3's detached hold chain (`e3\p23\chain.ps1`, a `foreach` over `holds.ps1 -H <Hn>` appending to `results\chain.log`) finished at 16:13 CET; the agent got no completion signal; the GPU host sat idle about 53 min (`gpu-lock.log`: `RELEASE E3` 16:13:31, next `ACQUIRE E3` 17:03:56). | Detached work has no completion event, and nobody watches for "GPU free while the next step waits". |
 
 **Platform constraint.** Development agents are Claude Code subagents. The lead is notified only when (a) a subagent finishes, (b) a background Bash command exits, or (c) a streaming Monitor prints a stdout line. A Monitor lives at most about 30 min and must be re-armed. Every alert path into the lead must therefore end in **one stdout stream under a Monitor**, and nothing may depend on that stream process staying alive.
@@ -186,6 +188,9 @@ All thresholds are in `config.json` (defaults in `sup_common.DEFAULTS`). Alert k
 | R16 disk | free space below limit | G: 50, L: 20, C: 15 GiB | `SUP-ALERT disk:<drive>` | none |
 | R17 thermal | GPU temperature at or above limit; CPU `% Performance Limit` below 80 | 83 C | `SUP-ALERT thermal:*` | none |
 
+| R18 owner hold | `locks\OWNER-HOLD.txt` exists | — | shown in `status`; no alert spam | treated as a hold of scope `all`, type `owner`: no dispatch; idle counts as expected; every automatic action becomes `SUP-ESC` (as in paused mode); detection and completion alerts continue |
+| R19 PID reuse | a ticket, lock or quiet holder pid exists but the process was created **after** the ticket or `since` time (+5 s) | 5 s | — | reads as **dead** (I3). Jobs use exact (pid, creation time) identity. |
+
 What is **not** a fault: low GPU utilization while the gpu lock is held, because a CPU-bound or loading phase is normal; any idle time during a hold (`owner`, `manual`, `cooldown`, `deliberate-idle`) or during the 60 s gpu-lock cooldown; idle time with no eligible work. These intervals are counted as **expected idle**, with a reason. Only R11 time counts as **avoidable idle**. Both totals appear in `status` and `state.json` and can be reported per day. On the I2 timeline, R1 fires at about 16:13:45 and R11 at about 16:18:45, so of the 53 min idle in the incident at most about 5 min would remain, and less once the next step has `auto_dispatch`.
 
 ## 8. Sampling on Windows
@@ -207,8 +212,9 @@ What is **not** a fault: low GPU utilization while the gpu lock is held, because
 
 ## 9. Scheduling policy
 
+0. **v1 is report-only (lead decision, 2026-11-29).** `auto_dispatch_enabled` defaults to `false`: queued GPU jobs and tasks are only surfaced as `SUP-READY`, and nothing is started. Rules 1 to 8 describe v2, which needs an owner decision; they stay implemented and tested behind the flag. No per-track GPU budgets in v1: usage is only recorded (`state.json` `gpu_min_today`).
 1. **Only explicit jobs are auto-dispatched.** A job is started by the supervisor only if it has a command, `auto_dispatch: true`, state READY, and passes every check below. Agent-level next steps (tasks, and `next_action` on finished jobs) are surfaced as `SUP-READY` / `SUP-DONE` for the lead; the supervisor never starts an agent.
-2. **Holds first.** A hold scoped `all`, `track:<T>`, `job:<id>` or `resource:gpu` blocks dispatch and silences R11. Owner holds come from the lead relaying an owner directive (`hold add --type owner`).
+2. **Holds first.** The owner hold marker `locks\OWNER-HOLD.txt` (R18) is a hold of scope `all`. A hold scoped `all`, `track:<T>`, `job:<id>` or `resource:gpu` blocks dispatch and silences R11. Owner holds come from the lead relaying an owner directive (`hold add --type owner`).
 3. **Benchmark exclusivity.** While a live quiet flag exists, nothing except `kind: light` is dispatched, and GPU sampling is off. This is stricter than the existing `wait-quiet` rule, and that is the intent.
 4. **The GPU lock is never bypassed.** A GPU job runs through `gpu-lock.ps1 run -Owner <track> -Purpose sup:<id> [-Quiet]` (the wrapper generates `launch-N.ps1`), so the FIFO queue, cooldown and quiet flag stay authoritative. At most one supervisor-dispatched GPU job waits in that queue at a time, so the supervisor cannot crowd out tracks.
 5. **CPU-heavy jobs** (`build`, `cpu`) are not dispatched in quiet mode; they follow the same rule as `wait-quiet`.
@@ -263,11 +269,11 @@ There is no periodic heartbeat line (it would cost lead context); the follower's
 
 | Mechanism | Integration | Change needed |
 |---|---|---|
-| `gpu-lock.ps1` | read `owner.txt`, `quiet.txt`, queue, `last-release-*`; GPU jobs run through `run`; stale release through `release -Owner` | **Proposed, lead-owned, additive:** write `mode=run` or `mode=acquire` into `owner.txt`. Without it, stale gpu locks only escalate. Not applied now (E3 was using the lock). |
+| `gpu-lock.ps1` | read `owner.txt`, `quiet.txt`, queue, `last-release-*`; GPU jobs run through `run`; stale release through `release -Owner` | **Applied 2026-11-29 (lead decision):** `owner.txt` gets `mode=run` or `mode=acquire` (backup `gpu-lock.ps1.bak-20261129-172654`; holders queued with the old version write no `mode` line, which reads as "not provable", so they only escalate). **Proposed, not applied during the owner hold:** `G:\sstre-tmp\sup\patches\gpu-lock.ps1.proposed` (diff `gpu-lock-owner-hold-pidreuse.diff`, ASCII-only, parses). (a) While `OWNER-HOLD.txt` exists nobody acquires; queued waiters keep their FIFO ticket, log `HOLD-WAIT` once, re-check the marker before **and** right after creating the lock directory, and back off if it appeared in between; the existing `-TimeoutMin` still ends the wait with exit 2. `status` shows the hold. (b) `ProcAliveSince`: tickets and the quiet flag are live only if the PID exists **and** its process started no later than the ticket time or `since` plus 5 s (start time from `Get-Process`, falling back to CIM; an unknown start time counts as alive). |
 | Watchdog | none at runtime (it is per game run); its reason files sit inside the job's outputs, and its log can be named as a `progress_file` | none |
 | `runs.jsonl` / `ledger-add.ps1` | incremental tail: gpu minutes per track per day; an entry whose `evidence` lies inside a finished job's `outputs` acks it | none |
 | `agents.jsonl` | not read by the daemon; the lead keeps writing it. Jobs belong to a **track**, not to an agent session, so an agent restart does not orphan its jobs | none |
-| `gh-poll2.py` | the daemon watches `heartbeat.txt` (R13); the follower relays `emitted.log` (`--with-gh`) | **Proposed, lead-owned, additive:** in `out()`, also append the line to `lead\gh\emitted.log`. Alternative without any patch: keep a second Monitor for the poller and use only R13. |
+| `gh-poll2.py` | the daemon watches `heartbeat.txt` (R13); the follower relays `emitted.log` (`--with-gh`) | **Applied 2026-11-29 (lead decision):** `out()` also appends each line to `lead\gh\emitted.log`; a write failure never stops the poller (backup `gh-poll2.py.bak-20261129-172551`). It takes effect when the lead restarts the poller. |
 | Status files | not parsed; `status` CLI output and `SUP.md` give the human view | none |
 | E3 chain | wrap `chain.ps1` with `sstre_job.py run --detach` (§3), or `adopt` a running chain with `--marker chain.log:H9b done` | none to E3 scripts; optional `sstre_job.py done` as the chain's last line |
 
@@ -290,6 +296,16 @@ Two suites, both written and compiled but **not run** yet. `tests\test_scenarios
 | Heartbeat, poller (I1), channel | `HeartbeatAndPoller.*` | — |
 | Pause / disable / audit | `PauseDisable.*`, `ConsumeAndEscalate` | `test_pause_and_audit` |
 
+### 14.1 Results so far
+
+| Run | Result |
+|---|---|
+| 2026-11-29 17:35 CET, `test_scenarios.py` | 39/39 OK |
+| 2026-11-29 about 17:37 CET, `test_integration.py` | 7/7 OK in 40.8 s. The printed latency (0.0 s) was **invalid**: the test sampled the exit record's time only before blocking on the follower's output. The test is fixed (it now reads the record's mtime after the line arrives); a valid number needs a rerun after the owner hold. |
+| 2026-11-29 after the lead decisions, `test_scenarios.py` | 46/46 OK (adds v1 report-only, the owner-hold marker, PID reuse) |
+
+Per acceptance scenario, pass (pure + real-process suites) or pending: lost completion event **pass**; detached success/failure **pass**; stale lock **pass**; agent restart **pass**; supervisor restart **pass**; duplicate event and no duplicate dispatch **pass**; idle with eligible queue **pass** (pure); deliberate idle and owner hold **pass** (pure); benchmark isolation **pass** for the logic, **A/B pending**; missed completion within 60 s **pass** for the logic, **measurement pending**; pause/disable/audit **pass**; overhead **pending**.
+
 ## 15. Overhead measurement plan
 
 1. **Idle profile (no benchmark).** Run the daemon and follower for 30 min with production defaults; `tests\measure_overhead.py 1800` reports CPU seconds, % of one core, peak working set and IO of the daemon, follower and `nvidia-smi` child. Target: total below 0.2 % of one core, below 60 MB.
@@ -311,11 +327,13 @@ The A/B needs about 8 benchmark blocks (about 60 to 80 GPU-minutes); it is sched
 
 **Recommendation.** Adopt the split daemon / follower design with passive wrappers, as specified, and make the follower the lead's standard Monitor (with `--with-gh` once the poller patch exists). Start conservatively: `auto_dispatch` off for everything except explicitly queued, non-protected command jobs, and GPU sampling off during quiet mode.
 
-**Decisions for the lead or owner.**
-1. Apply the two additive patches (`mode=` in `gpu-lock.ps1`'s `owner.txt`; `emitted.log` in `gh-poll2.py`), or keep two Monitors and escalation-only gpu-lock staleness.
-2. Should agents be required to wrap every detached job (a briefing rule), or only GPU and long-running ones?
-3. Is auto-dispatch of queued GPU *command* jobs (for example the next hold of a chain) acceptable at all, or should the supervisor only ever surface `SUP-READY`?
-4. Daily GPU budgets per track: wanted, and at which values?
-5. Can the skeleton stay local (`G:\sstre-tmp\sup\src`), or should it move into a repository (umbrella `tools/ops/`) after acceptance?
+**Lead decisions (2026-11-29).**
+1. Both additive patches: **yes**, applied (§13).
+2. Wrapping: **yes, as policy after #68 acceptance**. Draft rule text for the M01 brief (the lead edits the brief):
+   > *Detached jobs.* Every job an agent starts that outlives the agent's own foreground command (background chains, hold sequences, long builds, GPU runs started with `Start-Process` or `&`/`nohup`) must be started with `python -I G:\sstre-tmp\sup\src\sstre_job.py run --id <track>-<what>-<n> --track <TRACK> --kind <kind> [--marker <file>:<regex>] [--output <dir>] --next "<next step>" --detach -- <command>`, or registered right after start with `sstre_job.py adopt --pid <pid> ...`. GPU work stays inside `gpu-lock.ps1 run` (wrapped, or with `--gpu-lock`). Completion reaches the lead as `SUP-DONE`; the agent records the result in `runs.jsonl` with an `--Evidence` path inside `--output`, which acknowledges it. Unwrapped detached jobs are a process defect.
+3. v1 **only reports** queued GPU jobs (`SUP-READY`); auto-dispatch is v2 and needs an owner decision.
+4. **No** per-track GPU budgets now; usage is recorded only.
+5. Repository location: decided later; the code stays under `G:\sstre-tmp\sup\`.
+6. Added on 2026-11-29: owner-hold marker support (R18, and the proposed gpu-lock change in §13) and the PID-reuse regression (I3, R19).
 
-**Next steps (after E3).** Run the pure-core suite, then the real-process suite, then the §15 idle profile and the A/B. Fix what they find, deploy with the lead's Monitor, wrap the next E3 chain, and report measured latency and overhead here.
+**Next steps (after the owner hold is released).** Apply the proposed gpu-lock change (owner hold and PID reuse) with the same backup, ASCII and parse checks and atomic replace. Rerun the real-process suite for a valid latency figure, then the §15 idle profile and the A/B (the A/B goes through `gpu-lock.ps1 run -Owner SUP -Quiet` in the FIFO queue). Fix what they find, deploy with the lead's Monitor, wrap the next E3 chain, and report measured latency and overhead here.
