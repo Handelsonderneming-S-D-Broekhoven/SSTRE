@@ -54,6 +54,12 @@ Side exits: `deferred` (to Preview4 or a later stage, with reason), `wont-fix` (
 | [RDF-020](#rdf-020-flashlight-hint-shown-in-tfe-rt-although-tfe-has-no-flashlight-binding) | Flashlight hint shown in TFE RT without a binding | TFE | RT | engine | S3 | triaged | engine-other | — |
 | [RDF-021](#rdf-021-blue-light-beam-effect-at-the-end-of-the-tse-3_3-corridor-missing-in-rt) | Blue light-beam effect missing in RT (TSE 3_3) | TSE | RT | engine | S3 | triaged | FXT (R1 proposal) | POC-80 |
 | [RDF-022](#rdf-022-tse-2_1-marker-1-renders-black-in-rt) | TSE `2_1` marker 1 renders black in RT | TSE | RT | engine (RT layer) [ASM] | S2 | new | LIGHT | POC-76 |
+| [RDF-023](#rdf-023-rt-too-dark-during-the-tfe-01-opening-storm) | RT too dark during the TFE 01 opening storm (owner retest of Preview4) | TFE | RT | engine (RT layer) [ASM] | S2 | triaged | SKY | POC-127 |
+| [RDF-024](#rdf-024-rt-sky-trailing-and-ghosting-in-tfe-01) | RT sky trailing and ghosting in TFE 01 (owner retest of Preview4) | TFE | RT | engine (RT layer) [ASM] | S3 | new | SKY | POC-127 |
+| [RDF-025](#rdf-025-rt-brightness-flicker-and-pumping) | RT brightness flicker and pumping (owner retest of Preview4) | TFE | RT | engine (RT layer) [ASM] | S3 | new | SKY | POC-127 |
+| [RDF-026](#rdf-026-loading-a-savegame-crashes) | Loading a savegame crashes (owner retest of Preview4) | TSE (TFE to check) | RT; other launchers to check | engine | S1 | triaged | LOAD | POC-128 |
+| [RDF-027](#rdf-027-saving-impossible-as-shipped-missing-savegame-subfolders) | Saving impossible as shipped: missing savegame subfolders (owner retest of Preview4) | TFE, TSE | all | packaging | S2 | fixed | LOAD (packaging) | POC-130 |
+| [RDF-028](#rdf-028-foliage-and-cut-out-planes-look-wrong) | Foliage and cut-out planes look wrong (owner retest of Preview4) | to establish | to establish | to establish (assets or RT layer) | S3 | new | FOL | POC-129 |
 
 ## Entry template
 
@@ -545,3 +551,117 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Owner track / POC | LIGHT, POC-76 |
 | Status | new (2026-11-28) |
 | Links | RDF-001, [EXP-028](experiments/EXP-028-preview3-integration.md) |
+
+### RDF-023: RT too dark during the TFE 01 opening storm
+
+| Field | Value |
+|---|---|
+| ID | RDF-023 |
+| Reported | 2026-11-29/30, owner retest of Preview4 (0.1.0-preview4, 2026-11-29/30), relayed by the lead |
+| Reproduction | TFE `01_Hatshepsut`, RT, with both SSTRE textures and Classic textures, during the level's opening storm. Vulkan and OpenGL are not affected in the same way. |
+| Campaign | TFE |
+| Renderer | RT |
+| Symptoms | The RT image is far too dark during the storm: exposure too low, the player sees too little. The later change from a dark to a bright sky is the storm ending on its gameplay timer (expected behaviour, not a defect). |
+| Scope | Both texture sets; RT only [ASM: other storm levels not yet checked]. |
+| Kind | engine (RT layer) [ASM] |
+| Severity | S2 |
+| Suspected layer | [ASM] exposure adaptation or storm shading in the RT layer. |
+| Confirmed root cause | not yet (observation only) |
+| Owner track / POC | SKY, POC-127 |
+| Status | triaged (2026-11-30) |
+| Links | RDF-001, RDF-013, [#56](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/56) (P3-2), LIGHT3 exposure mode (EXP-020c), FXT2 storm-shade hook (EXP-021b), EXP-031 (draft). Candidate blocker for Preview4.1 |
+
+### RDF-024: RT sky trailing and ghosting in TFE 01
+
+| Field | Value |
+|---|---|
+| ID | RDF-024 |
+| Reported | 2026-11-29/30, owner retest of Preview4 (0.1.0-preview4, 2026-11-29/30), relayed by the lead |
+| Reproduction | TFE `01_Hatshepsut`, RT; not seen in OpenGL or Vulkan (the owner checked both for the trailing). |
+| Campaign | TFE |
+| Renderer | RT |
+| Symptoms | The sky trails or ghosts behind camera movement. |
+| Scope | RT only. |
+| Kind | engine (RT layer) [ASM] |
+| Severity | S3 |
+| Suspected layer | [ASM, unverified] temporal accumulation, denoiser or upscaler on sky pixels without valid motion vectors. |
+| Confirmed root cause | not yet |
+| Owner track / POC | SKY, POC-127 |
+| Status | new (2026-11-30) |
+| Links | RDF-023, EXP-031 (draft) |
+
+### RDF-025: RT brightness flicker and pumping
+
+| Field | Value |
+|---|---|
+| ID | RDF-025 |
+| Reported | 2026-11-29/30, owner retest of Preview4 (0.1.0-preview4, 2026-11-29/30), relayed by the lead |
+| Reproduction | RT, seen together with the TFE 01 storm. The owner considers it understandable at this stage (secondary). |
+| Campaign | TFE |
+| Renderer | RT |
+| Symptoms | Brightness flickers or pumps over time. |
+| Scope | RT only [ASM]. |
+| Kind | engine (RT layer) [ASM] |
+| Severity | S3 |
+| Suspected layer | [ASM] exposure adaptation. |
+| Confirmed root cause | not yet |
+| Owner track / POC | SKY, POC-127 |
+| Status | new (2026-11-30) |
+| Links | RDF-023, EXP-020c, EXP-031 (draft) |
+
+### RDF-026: Loading a savegame crashes
+
+| Field | Value |
+|---|---|
+| ID | RDF-026 |
+| Reported | 2026-11-29/30, owner retest of Preview4 (0.1.0-preview4, 2026-11-29/30), relayed by the lead |
+| Reproduction | TSE-Classic RT, level `1_1_Palenque`, right after the "Loaded game" message. Saving works. |
+| Campaign | TSE (TFE to check) |
+| Renderer | RT; other launchers to check |
+| Symptoms | Access violation in the engine module when a savegame is loaded. |
+| Scope | Seen in TSE-Classic RT; other launchers and TFE not yet reproduced. |
+| Kind | engine |
+| Severity | S1 |
+| Suspected layer | engine (savegame load path) [ASM]. |
+| Confirmed root cause | not yet; crash analysis comes first, then fix and a repro on all launchers |
+| Owner track / POC | LOAD, POC-128 |
+| Status | triaged (2026-11-30) |
+| Links | Candidate blocker for Preview4.1. RDF-027 is the separate packaging cause of failed saving |
+
+### RDF-027: Saving impossible as shipped: missing savegame subfolders
+
+| Field | Value |
+|---|---|
+| ID | RDF-027 |
+| Reported | 2026-11-29/30, owner retest of Preview4 (0.1.0-preview4, 2026-11-29/30), relayed by the lead |
+| Reproduction | Preview3 and Preview4 as shipped: try to save a game. |
+| Campaign | TFE, TSE |
+| Renderer | all |
+| Symptoms | Saving was impossible. The build assembly created an empty `SaveGame` folder without the `PlayerN\Quick`, `Network\Quick` and `SplitScreen\Quick` subfolders the engine needs, and the engine does not create them. |
+| Scope | All launchers of Preview3 and Preview4. |
+| Kind | packaging |
+| Severity | S2 |
+| Suspected layer | packaging (build assembly script). |
+| Confirmed root cause | yes: missing subfolders. Hotfixed in the Preview4 folder (empty folders only) and fixed in the assembly script for Preview4.1. |
+| Owner track / POC | LOAD (packaging), POC-130 |
+| Status | fixed (2026-11-30) |
+| Links | RDF-026, POC-130 |
+
+### RDF-028: Foliage and cut-out planes look wrong
+
+| Field | Value |
+|---|---|
+| ID | RDF-028 |
+| Reported | 2026-11-29/30, owner retest of Preview4 (0.1.0-preview4, 2026-11-29/30), relayed by the lead |
+| Reproduction | Plants, palms, grates and similar cut-out planes in the Preview4 build. |
+| Campaign | to establish |
+| Renderer | to establish |
+| Symptoms | Cut-out planes look wrong. |
+| Scope | Not yet established (renderers, campaigns, texture sets). |
+| Kind | to establish (assets or RT layer) |
+| Severity | S3 |
+| Suspected layer | unknown. Either texture upscaling (alpha, mip alpha coverage, dilation, premultiplication) or RT rendering (alpha-test or any-hit, threshold, mip level). |
+| Confirmed root cause | not yet |
+| Owner track / POC | FOL, POC-129 |
+| Status | new (2026-11-30) |
+| Links | POC-123, EXP-032 (draft) |
