@@ -56,7 +56,7 @@ Side exits: `deferred` (to Preview4 or a later stage, with reason), `wont-fix` (
 | [RDF-022](#rdf-022-tse-2_1-marker-1-renders-black-in-rt) | TSE `2_1` marker 1 renders black in RT | TSE | RT | engine (RT layer) [ASM] | S2 | new | LIGHT | POC-76 |
 | [RDF-023](#rdf-023-rt-too-dark-during-the-tfe-01-opening-storm) | RT too dark during the TFE 01 opening storm (owner retest of Preview4) | TFE | RT | engine (RT layer) [ASM] | S2 | triaged | SKY | POC-127 |
 | [RDF-024](#rdf-024-rt-sky-trailing-and-ghosting-in-tfe-01) | RT sky trailing and ghosting in TFE 01 (owner retest of Preview4) | TFE | RT | engine (RT layer) [ASM] | S3 | new | SKY | POC-127 |
-| [RDF-025](#rdf-025-rt-brightness-flicker-and-pumping) | RT brightness flicker and pumping (owner retest of Preview4) | TFE | RT | engine (RT layer) [ASM] | S3 | new | SKY | POC-127 |
+| [RDF-025](#rdf-025-rt-brightness-flicker-and-pumping) | RT brightness flicker and pumping (owner retest of Preview4) | TFE (TSE to check) | RT | engine (RT layer) [ASM] | S3 | new | LIGHT5 | POC-131 |
 | [RDF-026](#rdf-026-loading-a-savegame-crashes) | Loading a savegame crashes (owner retest of Preview4) | TSE (TFE to check) | RT; other launchers to check | engine | S1 | triaged | LOAD | POC-128 |
 | [RDF-027](#rdf-027-saving-impossible-as-shipped-missing-savegame-subfolders) | Saving impossible as shipped: missing savegame subfolders (owner retest of Preview4) | TFE, TSE | all | packaging | S2 | fixed | LOAD (packaging) | POC-130 |
 | [RDF-028](#rdf-028-foliage-and-cut-out-planes-look-wrong) | Foliage and cut-out planes look wrong (owner retest of Preview4) | to establish | to establish | to establish (assets or RT layer) | S3 | new | FOL | POC-129 |
@@ -596,7 +596,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 |---|---|
 | ID | RDF-025 |
 | Reported | 2026-11-29/30, owner retest of Preview4 (0.1.0-preview4, 2026-11-29/30), relayed by the lead |
-| Reproduction | RT, seen together with the TFE 01 storm. The owner considers it understandable at this stage (secondary). |
+| Reproduction | RT, everywhere **including interiors** (owner clarification 2026-11-30), so not sky-related. The owner considers it understandable at this stage (secondary). |
 | Campaign | TFE |
 | Renderer | RT |
 | Symptoms | Brightness flickers or pumps over time. |
@@ -605,9 +605,9 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Severity | S3 |
 | Suspected layer | [ASM] exposure adaptation. |
 | Confirmed root cause | not yet |
-| Owner track / POC | SKY, POC-127 |
+| Owner track / POC | LIGHT5, POC-131 (moved from SKY on 2026-11-30) |
 | Status | new (2026-11-30) |
-| Links | RDF-023, EXP-020c, EXP-031 (draft) |
+| Links | RDF-023, EXP-020c, EXP-033 (draft) |
 
 ### RDF-026: Loading a savegame crashes
 
