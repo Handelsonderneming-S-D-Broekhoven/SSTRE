@@ -6,7 +6,7 @@
 | Author | Track DOC-R (roadmap/planning), 2026-11-28 |
 | Date | 2026-11-28 |
 | Status | **Draft.** Desk research and source reading only. No new measurement was made for this dossier. Numbers come from EXP-011 (E3 track, POC-28) and are labelled [EXP]. |
-| Feeds | Proposed ADR "performance target and measurement policy" ([backlog](../backlog.md#proposed-adrs-for-the-leadowner)); backlog POC-33..46 |
+| Feeds | [ADR-0010](../adr/0010-performance-target-and-measurement-policy.md) (proposed; listed in the [backlog](../backlog.md#proposed-adrs-for-the-leadowner)); backlog POC-33..46; harness v2 specification in [annex A](RD-014-annex-a-benchmark-harness-v2.md); static source review in §13 |
 | Related | [RD-005 rendering](./RD-005-rendering.md), [RD-008 testing/release](./RD-008-testing-release.md) §8.4, [RD-007 licensing](./RD-007-licensing.md) §5.3, [EXP-018 RT on TSE](../experiments/EXP-018-rt-tse.md), [roadmap](../roadmap.md) |
 
 ## 1. Question and scope
@@ -149,3 +149,55 @@ Within M1, no duplicate packages: temporal AA/upscaling is POC-41 (characterizat
 ## 12. Next steps
 
 POC-33 (harness v2) → POC-34 (scene set) → POC-35 (four-way baseline) → POC-36 (profiling) → POC-37..42 by measured priority, with POC-43..45 (validation, RTGL1 defects, quality guard) in parallel → POC-46 (optimized run D and final report). See the [backlog](../backlog.md#stage-m1--ray-tracing-and-engine-performance-directive-phase-1).
+
+## 13. Addendum 2026-11-29: static source review of the RT path (M1PREP)
+
+Track M1PREP did this review read-only while a quiet-mode benchmark held the machine. Nothing was built or run. Revisions: SSTRE-Engine `m01/integration` @ `68e9385d` (Preview3 integration; paths below are under `SamTSE/Sources/Engine/`, and the TFE copy has the same structure) and RTGL1 `m01/int-rtgl1` @ `ae157d8` (paths under `Source/`). Every finding is [SRC] and is a **hypothesis for M1 profiling** (POC-36), not a measured cost. The measured context is in the Context section of [ADR-0010](../adr/0010-performance-target-and-measurement-policy.md): the TSE 3_1 demo is nearly resolution-independent at 61–69 % GPU utilization, and TSE 1_3 runs at ~25 FPS whatever the legacy-light setting.
+
+### 13.1 Per-frame call path
+
+- [SRC] In RT mode, `RenderView` hands the world to the RT layer and returns, so the raster traversal does not run as well (`Rendering/Render.cpp:987`, `:1115-1118`). `SSRTMain::ProcessWorld` → `Scene::Update` runs every frame (`Raytracing/SSRT.cpp:512-535`, `Raytracing/Scene.cpp:80-108`). It clears the light vectors and calls `ProcessDynamicGeometry`.
+- [SRC] `ProcessDynamicGeometry` walks the **whole world entity container every frame** to find background entities and directional lights (`Raytracing/Scene.cpp:567-602`, loop at `:574`). It then runs the viewer-sector traversal and the light conversion (`:604-605`), and the translucent-brush raster upload (`:607`). The cost is O(entities in the world) and does not depend on the view.
+
+### 13.2 Visibility: RTModelCulling
+
+- [SRC] The traversal is a breadth-first flood fill over sector portals, starting from the viewer's sectors (`Raytracing/RTModelCulling.cpp:440-580`). It stops only at a sector depth limit (`:243`), default 8 (`Raytracing/CustomInfo.cpp:126`, quality levels at `:536-551`). There is **no view-frustum or portal-clip test**. The sphere test on related sectors is commented out (`:503`), so sectors and entities behind the camera are processed as well. The raster renderer, by contrast, clips portals against the view.
+- [SRC] To find the portals, the traversal visits every polygon of every reached sector each frame (`:562-577`, a `BPOF_PORTAL` test per polygon). Large open sectors with thousands of polygons pay this every frame, although the portal list never changes.
+- [SRC] For each reached sector, the traversal visits every entity in it (`:158-191`). Every light-source entity is accepted without a size test (`:95-99`); other models must pass an angular-size test (`:87-132`). That test **multiplies the angular size by render area / (1920×1080)** (`:119-121`), so at 1440p more small models are accepted than at 1080p: a CPU cost that grows with resolution. The render size used here is the window size. It is scaled only in the custom resolution mode (`Raytracing/SSRT.cpp:505-509`), so with an upscaler preset it stays at the output size.
+- [SRC] The bookkeeping uses an `std::unordered_map` of sector depths that is rebuilt and cleared every frame (`:50`, `:452`, `:509`, `:595`).
+
+### 13.3 Dynamic geometry: models, particles, translucent brushes
+
+- [SRC] Every accepted model is re-animated on the CPU each frame (`UnpackFrame` with normals, `Raytracing/RTModels.cpp:1052-1059`). It is then uploaded as `RG_GEOMETRY_TYPE_DYNAMIC` with full vertex, normal, UV and index arrays (`Raytracing/Scene.cpp:270-304`). Rasterized model parts, particles and translucent brush layers each get a separate `rgUploadRasterizedGeometry` call per part and per layer (`Raytracing/Scene.cpp:331`, `:371`; `Raytracing/SceneBrushes.cpp:572-588`).
+- [SRC] Blended effect models also run the SE light lookup `RT_FindModelLights` every frame (`Raytracing/RTModels.cpp:1324-1328`; on by default, `Raytracing/SSRTGlobals.h:52`).
+- [SRC] Dynamic textures are uploaded again through `rgUpdateDynamicMaterial` whenever they change (`Raytracing/TextureUploader.cpp:160-171`).
+
+### 13.4 Acceleration structures (RTGL1)
+
+- [SRC] The dynamic vertex collector is reset every frame (`ASManager.cpp:642-655`). Every dynamic BLAS is set up with `update = false`, i.e. it is **rebuilt from scratch every frame** (`:474`, `:657-691`), with the fast-build flag (`:1088-1096`). The previous frame's dynamic vertices and indices are copied every frame for motion vectors (`:1034-1066`).
+- [SRC] When any movable brush transform changes (`Scene.cpp:183-189`), **all** static-movable BLAS are refitted (`ASManager.cpp:717-745`). The engine triggers this only on a real placement change (`Raytracing/SceneBrushes.cpp:422-449`). The vertex preprocessing pass then covers dynamic plus movable geometry (`Scene.cpp:73-75`). The TLAS is rebuilt every frame (`Scene.cpp:104-120`, `ASManager.cpp:974-1031`).
+- [SRC] Static brush geometry is submitted once per level (`Raytracing/Scene.cpp:532-563`). The engine groups polygons per brush entity to stay under RTGL1's total geometry cap (`Raytracing/RTBrushes.cpp:753-760`).
+
+### 13.5 Lights
+
+- [SRC] Lights are converted every frame for the light entities the traversal reaches (`Raytracing/RTModels.cpp:1411`, `Raytracing/RTLights.cpp:1145-1217`). Matching fire-texture models to ignored legacy lights scans **all ignored lights for each potential light** (`Raytracing/RTLights.cpp:971-983`), O(potential × ignored) per frame. Each dynamic light with the offset fix does a nearest-polygon query and a world ray cast (`:895-897`, `:165-204`). When the cap is exceeded, and only then, the priority selection runs `nth_element` plus a sort (`:1088-1099`).
+- [SRC] The cap is 1024 on both sides (`Raytracing/SSRTGlobals.h:89`; RTGL1 `LightManager.cpp:36`). Each light costs one upload call plus a hash-map update for previous-frame matching (`LightManager.cpp:220-255`).
+- [SRC] The engine never sets `sectorID` on lights or geometry: there is no occurrence in `Raytracing/`. RTGL1 therefore puts every light into one sector's list (`LightManager.cpp:235-254`, `LightLists.cpp:93-123`).
+- [SRC] For each sample, the shader looks at a stratified subset of **at most 8** lights from that list (`Shaders/RaygenCommon.h:348`, `:517-561`) and traces one shadow ray for the chosen light. **The GPU cost per pixel does not grow with the light count.** More lights mean more noise per sample, not more rays. This agrees with the LIGHT measurements (1_3 unchanged by legacy lights 0/3; on the 1_2 demo, a cap of 256 vs 1024 is within ~3 %). Sector light lists are therefore more a quality lever than a performance lever.
+
+### 13.6 Submission and synchronization
+
+- [SRC] RTGL1 runs two frames in flight (`ASManager.cpp:646`). Each frame has staging copies for lights, geometry info, dynamic vertices and light lists (`Scene.cpp:78-98`, `LightLists.cpp:125-140`). `vkDeviceWaitIdle` appears only on resize, shader reload and static submission (`ASManager.cpp:586`, `ShaderManager.cpp:104-111`, `Swapchain.cpp:374`), so no per-frame idle wait was found. A timeline is needed to see whether, and for how long, the CPU waits on the frame fence each frame (POC-40).
+
+### 13.7 Hypotheses for M1 profiling
+
+| ID | Hypothesis | Source evidence | Confirmed if (POC-36) | Possible image-neutral remedy |
+|---|---|---|---|---|
+| M1-H1 | Large TSE scenes are main-thread-bound in the RT scene traversal: the whole-entity walk, the frustum-less flood fill to depth 8 and the per-frame polygon scans for portals | §13.1, §13.2 | the RT traversal plus model preparation takes ≥ 30 % of the CPU frame on TSE 1_3, 2_1 or 3_1; GPU idle gaps appear in every frame | cache per-sector portal lists at level load; a conservative view-cone test with a margin for reflections and shadows (off-screen geometry still casts shadows and reflections, so the image must stay within the guard); walk only the movable and background entity lists |
+| M1-H2 | Per-model CPU animation and dynamic upload, inflated by accepting more models at higher resolution, dominate the rest of the CPU frame | §13.2 (`:119-121`), §13.3 | CPU time scales with the accepted-model count; 1440p accepts measurably more models than 1080p | normalize the angular test to a fixed reference instead of the render area (needs a guard check); cache unpacked frames for models whose animation frame did not change; multithread the model preparation (H11) |
+| M1-H3 | Rebuilding the dynamic BLAS every frame and refitting all movable BLAS cost several ms of GPU time in combat and in levels with many movable brushes | §13.4 | AS-build time per frame ≥ 5 % of the GPU frame time (the backlog's POC-37 threshold) | per-model BLAS with refit for animated models; refit only the movable BLAS that changed; instance static props |
+| M1-H4 | The light path costs little CPU time and its GPU cost is bounded; the O(potential × ignored) matching shows up only in levels with many fire models | §13.5 | `RT_AddPotentialLightSources` takes < 0.5 ms per frame on 1_3 → no package; otherwise a spatial grid for the matching | a spatial hash for ignored lights; sector IDs for light lists (quality) |
+| M1-H5 | Per-call submission overhead (one RTGL1 call per model part, particle batch, translucent layer and light) and frame-fence waits add CPU time and p99 spikes | §13.3, §13.6 | CPU time inside the `rg*` upload calls ≥ 1 ms per frame, or fence waits visible on the timeline | batch the rasterized uploads; a persistent pipeline cache (POC-100) |
+| M1-H6 | Per-pixel ray-gen and denoiser passes dominate the GPU-bound scenes; temporal FSR at Quality removes ~55 % of that work | ADR-0010 context (fit), §3.2 | per-pass GPU time scales with render pixels; S-Q runs match the fit | temporal FSR (POC-41/99) |
+
+These hypotheses refine H1–H12 in §6: M1-H1/H2 → H4/H11, M1-H3 → H1/H2, M1-H4 → H9, M1-H5 → H3/H12, M1-H6 → H8/H10.
