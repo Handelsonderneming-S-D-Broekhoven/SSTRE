@@ -90,3 +90,11 @@ Status: **COMPLETE for the planned matrix.** Verdict for P3-12: **regression con
 - Caveats [ASM]: 3 runs per cell; p2 cells ran before p3 within each hold (order effect not excluded, CV 0.3-5.6 %); checkpoint scenes may differ in content between builds if level data changed.
 
 Per-cell raw data stays local under `G:\sstre-tmp\e3\p23esults\main` (GATE-05).
+
+## Run-count policy (owner option A) and follow-up plan
+- The 3-run cells (P3-12 asks for >= 5) are an accepted exception **only** for non-regressing, low-variance cells: all of mean FPS, 1 % low and p99 within +-5 % of preview2 and run CV <= 3 % in both builds. Eligible (3 runs kept): TFE d2 RT 1080p/1440p, TSE cp-out RT 1080p/1440p, TSE d1 RT 1080p, TSE d1 Vulkan 1440p, TSE d3 RT 1080p, TSE d3 Vulkan 1440p.
+- **Not eligible, need >= 5 runs** (regression or borderline/high variance): TSE d3 RT 1440p; TSE cp-room RT 1080p/1440p; TFE d1 RT 1080p/1440p; TFE cp-out RT 1080p/1440p; TFE cp-room RT 1080p/1440p; TSE d1 RT 1440p (CV 3.6 %); TFE d1/d2 Vulkan 1440p (CV 5.0-5.6 %).
+- Regression cells additionally get a 5-run `srt_iLegacyLights=0` A/B (one more A/B with another M0.1 cvar if L0 does not explain a cell).
+- Comparability check [EXP]: level, demo, archive and launcher files are identical between the two builds; the only configuration difference is the new M0.1 persistent cvars (exposure, translucency, viewmodel, legacy lights, UI) with their defaults; checkpoint cells are comparable.
+- Method note: an A/B value of `srt_iLegacyLights=0` leaked into the persisted p3 TSE cvar file after the first A/B run; it was reset to the default (3) and the runner now resets the A/B cvars on every p3 cell. The first A/B result (above) is unaffected because it was the last run.
+- Status: **ON HOLD** (owner runtime hold 2026-11-29 17:26); the 5-run reruns and A/B wait for "HOLD RELEASED".
