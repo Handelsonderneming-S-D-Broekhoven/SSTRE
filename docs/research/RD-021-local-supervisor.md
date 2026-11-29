@@ -5,7 +5,7 @@
 | Dossier | RD-021 |
 | Author | Track SUP, 2026-11-29 |
 | Date | 2026-11-29 |
-| Status | **Draft.** Design written while a quiet-mode GPU benchmark (track E3) held the machine. Evidence (§14.1): pure-core suite 46/46; real-process suite 7/7; **measured** missed-completion latency 12.9 s; **measured** 20-min idle overhead (§15.1). **Pending:** the benchmark A/B (§15 step 2), queued after the Preview4 WPN2 R1 session by lead decision. §8 figures marked [ASM] are the original estimates; §15.1 has the measurements. |
+| Status | **Draft.** Design written while a quiet-mode GPU benchmark (track E3) held the machine. Evidence (§14.1): pure-core suite 46/46; real-process suite 7/7; **measured** missed-completion latency 12.9 s; **measured** 20-min idle overhead (§15.1); **benchmark A/B passed** (§15.2). All #68 acceptance criteria have evidence; lead review pending. §8 figures marked [ASM] are the original estimates; §15.1 has the measurements. |
 | Origin | Owner [issue #58, comment 7258633875](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/58#issuecomment-7258633875) and [issue #68](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/68); work package POC-125 ([backlog](../backlog.md)). A standing operations track, not a Preview3 or M1 gate. |
 | Skeleton | Local only, not in the repository: `G:\sstre-tmp\sup\src\` (`sstre_job.py`, `sstre_supervisor.py`, `sup_reconcile.py`, `sup_sampler.py`, `sup_common.py`, `tests\`). Python stdlib, `python -I`, ASCII. |
 | Related | [RD-008](./RD-008-testing-release.md), [RD-014](./RD-014-rt-performance.md) (benchmark protocol), [testing policy](../policies/testing-policy.md), [GitHub communication policy](../policies/github-communication.md) |
@@ -306,7 +306,7 @@ Two suites, both written and compiled but **not run** yet. `tests\test_scenarios
 | 2026-11-29 17:46 CET, fake-root smoke of the new `gpu-lock.ps1` (`sup\locktest\smoke.ps1`) | 13/13 PASS: `mode=run`/`mode=acquire` written; reused-PID ticket pruned, live and unparsable tickets kept; OWNER-HOLD blocks `acquire` (exit 2, no lock), `status` shows it, `HOLD-WAIT` logged; a queued waiter stays blocked during the hold and acquires after it is lifted; quiet flag with a reused PID pruned, live one kept. It caught one bug before installation: a `Write-Output` inside `Acquire` made a hold-blocked acquire report `ACQUIRED` (exit 0); fixed with `Write-Host`. Installed 17:47 (backup `gpu-lock.ps1.bak-20261129-174418`). |
 | 2026-11-29 18:01 CET, **ticket 1** inside `gpu-lock.ps1 run -Owner SUP -Quiet` (FIFO, between other tracks' holds), `test_integration.py` | **7/7 OK** in 38.9 s. **Missed-completion latency 12.9 s** (detached job exit record to the `SUP-DONE` line on the follower's stdout, default 15 s tick); bound 60 s. Ledger `20261129182248-SUP-5179`. |
 
-Per acceptance scenario: lost completion event **pass**; detached success/failure **pass**; stale lock **pass**; agent restart **pass**; supervisor restart **pass**; duplicate event and no duplicate dispatch **pass**; idle with eligible queue **pass** (pure); deliberate idle and owner hold **pass** (pure, plus the gpu-lock smoke); missed completion within 60 s **pass (12.9 s measured)**; pause/disable/audit **pass**; measured overhead **pass** for the idle profile (§15.1); benchmark isolation **pass** for the logic, **A/B pending**.
+Per acceptance scenario: lost completion event **pass**; detached success/failure **pass**; stale lock **pass**; agent restart **pass**; supervisor restart **pass**; duplicate event and no duplicate dispatch **pass**; idle with eligible queue **pass** (pure); deliberate idle and owner hold **pass** (pure, plus the gpu-lock smoke); missed completion within 60 s **pass (12.9 s measured)**; pause/disable/audit **pass**; measured overhead **pass** (idle profile §15.1, in-benchmark §15.2); benchmark isolation **pass** (A/B §15.2: mean FPS delta +0.34 %, p99 inside the A-vs-A spread).
 
 Findings from the real runs: (1) the follower reported "daemon not running" once at start, because a daemon spawned together with it had not yet written its heartbeat; a start grace of 3 ticks + 10 s was added (pure suite still 46/46). (2) A real finding during the profile: `L:` (the workspace drive) had **6.6 GiB free**, below the 20 GiB limit, and R16 re-alerted after 15 min as designed.
 
@@ -332,6 +332,29 @@ Shortened from the planned 30 min to **20 min** (1200 s) so that the tests and t
 
 Reading: CPU cost is far below the §8 estimate (0.02 to 0.03 % of a core) and effectively zero. Windows charges thread CPU time at clock-tick granularity (about 15.6 ms), so values this small are sampled lower bounds; even assuming one full tick per daemon cycle (80 ticks) would give at most 1.25 s, or 0.1 % of one core. **Memory is higher than estimated** (82 MiB for three processes instead of below 40 MB), mostly the per-process baseline of the Python 3.10 (Store) interpreter and of `nvidia-smi`; it is still negligible on this host (12 GiB of RAM available during the run). During a protected benchmark the `nvidia-smi` child is not running (§8), which leaves about 53 MiB. Samples were valid throughout (for example GPU P8, 36 C, 0 % util, 480 MiB VRAM at the end).
 
+### 15.2 Benchmark A/B (ticket 2, 2026-11-29 20:48-21:13 CET)
+
+One `gpu-lock.ps1 run -Owner SUP -Quiet` hold, queued in the FIFO behind the Preview4 (WPN2) tickets on lead instruction (an earlier ticket was withdrawn voluntarily and never acquired). Cell: preview3 build (`p3`), TSE demo d3, RT 2560x1440, the POC-91 parameters of `run-p23.ps1`, E3's `Invoke-SstreBenchmark.ps1` with PresentMon 2.6.0 and the watchdog. Blocks ABBA ABBA, 3 runs each plus 1 warm-up in block 1. A = no supervisor; B = daemon + follower running (separate state root, paused = full detection, no actions; GPU sampling off because of the quiet flag, as in production). **24/24 runs valid.** Aggregated with E3's `aggregate.py`:
+
+| Block | Mean FPS | 1 % low | p50 ms | p95 ms | p99 ms | CV |
+|---|---|---|---|---|---|---|
+| 1A | 28.9 | 22.8 | 34.00 | 38.86 | 43.93 | 3.9 % |
+| 2B | 29.3 | 22.5 | 33.51 | 38.60 | 44.36 | 1.5 % |
+| 3B | 29.5 | 23.6 | 33.29 | 37.56 | 42.44 | 0.4 % |
+| 4A | 29.4 | 23.1 | 33.46 | 37.60 | 43.24 | 0.4 % |
+| 5A | 29.5 | 23.6 | 33.34 | 37.83 | 42.37 | 0.5 % |
+| 6B | 29.4 | 23.5 | 33.57 | 37.44 | 42.61 | 1.4 % |
+| 7B | 29.8 | 23.8 | 33.04 | 37.37 | 41.93 | 0.2 % |
+| 8A | 29.8 | 22.3 | 32.95 | 37.63 | 44.92 | 1.4 % |
+
+| Measure | A (no supervisor) | B (supervisor on) | Delta B vs A | Acceptance |
+|---|---|---|---|---|
+| Mean FPS (mean of 4 blocks) | 29.40 | 29.50 | **+0.34 %** (ABBA halves: +0.86 %, -0.17 %) | below 1 %: **pass** |
+| p99 frame time | 43.62 ms (A-vs-A range 42.37 to 44.92) | 42.84 ms (range 41.93 to 44.36) | -1.8 % | inside the A-vs-A spread: **pass** |
+| 1 % low FPS | 22.95 | 23.35 | +1.7 % | inside the A-vs-A spread (22.3 to 23.6) |
+
+The supervisor's own cost during the B blocks (meter, 150 s windows): daemon 0.000 to 0.016 CPU-s per window (at most 0.01 % of one core), follower 0.000 s, 29 + 24 MiB; no GPU queries (no GPU fields in the samples), no tick errors, and no false "daemon down" alert after the start-grace fix. The FPS drift across the session (block 1 slowest, a warm-up effect) is larger than any A/B difference, which is why the ABBA order matters. **Result: no measurable benchmark impact.** Ledger entries `20261129182248-SUP-5179` (ticket 1) and `20261129211348-SUP-8084` (ticket 2).
+
 ## 16. Risks and assumptions
 
 - **[ASM]** The cost figures in §8 are estimates; `nvidia-smi -l` behaviour across driver versions is the largest unknown (hence variant C and the NVML fallback).
@@ -353,4 +376,4 @@ Reading: CPU cost is far below the §8 estimate (0.02 to 0.03 % of a core) and e
 5. Repository location: decided later; the code stays under `G:\sstre-tmp\sup\`.
 6. Added on 2026-11-29: owner-hold marker support (R18, and the proposed gpu-lock change in §13) and the PID-reuse regression (I3, R19).
 
-**Next steps (after the owner hold is released).** Apply the proposed gpu-lock change (owner hold and PID reuse) with the same backup, ASCII and parse checks and atomic replace. Rerun the real-process suite for a valid latency figure, then the §15 idle profile and the A/B (the A/B goes through `gpu-lock.ps1 run -Owner SUP -Quiet` in the FIFO queue). Fix what they find, deploy with the lead's Monitor, wrap the next E3 chain, and report measured latency and overhead here.
+**Next steps.** The gpu-lock owner-hold and PID-reuse change is installed and every §15 measurement is done. What remains is lead review (status draft to reviewed), the M01 brief rule from decision 2, and deployment: the lead runs `sstre_supervisor.py follow --spawn-daemon --with-gh --max-min 29` under Monitor after restarting `gh-poll2.py`. Fix what they find, deploy with the lead's Monitor, wrap the next E3 chain, and report measured latency and overhead here.
