@@ -60,7 +60,9 @@ Common to all: the screen-space range is computed from UV derivatives, so one sh
 | resvg, lyon, skia-pathops | MPL-2.0/MIT/Apache-2 | alternatives for SVG outline handling if msdfgen's SVG support is too limited |
 | Own generator | ours | not recommended: stable corner colouring is non-trivial |
 
-The outline source is the real blocker, not the tool. [ASM] The retail fonts are bitmap atlases and no vector originals are known (EXP-024). Options in order: (a) any legally usable original vector source (none known); (b) **local reconstruction**: vectorise glyphs from the owned atlas on the user's machine, outputs never published (RD-007, ADR-0006, GATE-05); (c) a licensed look-alike font (for example an OFL one) as an opt-in alternative style, which needs an owner decision because it changes the visible typography (RD-018 Q6). For (b), vectorising small bitmap glyphs gives blocky outlines; MSDF then reproduces the bitmap shape sharply but cannot invent detail, so a smoothing step is needed and must pass the "no altered letters" glyph QA (POC-86). Any vectoriser such as potrace is GPL [VERIFY], so use it only as an external local tool.
+**Decided ([owner decision 2026-11-29 16:36 CET](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/21#issuecomment-7258231329)):** the default is option (b), local vectorisation of the user's legally owned original bitmap fonts. The original typography is preserved. Derived outlines and atlases stay local and are never distributed. The OFL look-alike (c) is not pursued as the default.
+
+The outline source is the real blocker, not the tool. [ASM] The retail fonts are bitmap atlases and no vector originals are known (EXP-024). Options in order: (a) any legally usable original vector source (none known); (b) **local reconstruction**: vectorise glyphs from the owned atlas on the user's machine, outputs never published (RD-007, ADR-0006, GATE-05); (c) a licensed look-alike font (for example an OFL one) as an opt-in alternative style; **not pursued as the default** (owner decision 2026-11-29 16:36 CET), because it changes the visible typography (RD-018 Q6). For (b), vectorising small bitmap glyphs gives blocky outlines; MSDF then reproduces the bitmap shape sharply but cannot invent detail, so a smoothing step is needed and must pass the "no altered letters" glyph QA (POC-86). Any vectoriser such as potrace is GPL [VERIFY], so use it only as an external local tool.
 
 Output format (versioned sidecar, canonical key order): atlas image (RGB8 or RGBA8, through the existing texture path), distance range in px, em/cell scale, per glyph {codepoint, advance, start/end in cell units, plane bounds, atlas rect}, optional kerning pairs (empty in parity mode), and a source/recipe hash header for the provenance chain (ADR-0003 style). Determinism: glyph order by codepoint, fixed packer ordering, fixed float formatting, pinned tool version. CI builds a **synthetic fixture** font (generated, or an OFL font) twice and compares bytes.
 
@@ -102,7 +104,7 @@ GPU validation is **deferred until after the benchmark campaign** (quiet mode, G
 
 ## 5. Recommended approach and effort
 
-Recommendation: parity-mode MSDF through the existing `PutText` path and UI compositing; optional `CFontMSDF` sidecar on `CFontData`; one shared shader formula; Vulkan fragment variant first; RT through a generic RTGL1 raster shader variant (lead-coordinated); OpenGL stays on bitmap (or SDF-alpha tier 1); bitmap fallback behind `gfx_iMsdfFonts`; msdf-atlas-gen (MIT) as the offline generator; outlines locally reconstructed unless the owner approves an OFL look-alike. Unicode and kerning are follow-ups.
+Recommendation: parity-mode MSDF through the existing `PutText` path and UI compositing; optional `CFontMSDF` sidecar on `CFontData`; one shared shader formula; Vulkan fragment variant first; RT through a generic RTGL1 raster shader variant (lead-coordinated); OpenGL stays on bitmap (or SDF-alpha tier 1); bitmap fallback behind `gfx_iMsdfFonts`; msdf-atlas-gen (MIT) as the offline generator; outlines locally reconstructed from the user's owned bitmap fonts (owner decision 2026-11-29 16:36 CET; the OFL look-alike is not the default). Unicode and kerning are follow-ups.
 
 | Step | Track | pd |
 |---|---|---|
@@ -118,7 +120,7 @@ Total about 10 pd, inside the backlog range of 6-12, dominated by the outline so
 
 ## 6. Open questions for the lead and owner
 
-1. Outline source: options a, b or c of 2.5, and the visible-look decision for c.
+1. Outline source: **decided** ([owner decision 2026-11-29 16:36 CET](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/21#issuecomment-7258231329)): option b, local vectorisation of the owned original bitmap fonts, original typography preserved, derived outlines and atlases local and never distributed; the OFL look-alike (c) is not the default.
 2. RTGL1 shader variant accepted as a generic upstreamable change, or a Vulkan 2D text path in RT mode?
 3. OpenGL: bitmap only, or SDF-alpha tier 1?
 4. Minimum size below which bitmap is kept (R4); does the console stay bitmap?
