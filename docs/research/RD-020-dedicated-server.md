@@ -137,7 +137,7 @@ Conclusion for ยง6: **no SSTRE patch makes the server load RTGL1, a graphics dev
 
 | # | Candidate | Evidence | Note |
 |---|---|---|---|
-| H1 | Remote-admin input parsing on the UDP path: a possible memory-safety defect was found by source reading. **Details withheld** pending private disclosure to upstream (owner question 4); kept in local track records only. | (location withheld) | Highest priority hardening candidate. Upstream-applicable; reported privately to the maintainers first (EXT policy). |
+| H1 | A network-facing input path: a possible memory-safety defect was found by source reading. **Details withheld** pending private disclosure to upstream (owner question 4); kept in local track records only. | (location withheld) | Highest priority hardening candidate. Upstream-applicable; reported privately to the maintainers first (EXT policy). |
 | H2 | Admin password in clear, compared with `!=` (non-constant time), no throttling, no logging of source for the TCP-path failures beyond the client name; the UDP path accepts spoofable source addresses. | `Server.cpp:1582-1612`; `Network.cpp:2067` | Mitigate by default-off admin (already empty), loopback-only operation, and an allow-list or rate limit. |
 | H3 | `_bRunning` is a plain `BOOL` written from signal handlers (`DedicatedServer.cpp:25,175-179`): not `volatile sig_atomic_t`; the loader hook and main loop read it. No `SIGPIPE` handling, no `SIGUSR1` reload. | cited | Cheap fix, upstream-applicable. |
 | H4 | `StartGame` return value is ignored (`:410,424`), so a missing or broken level prints "ALL OK: Dedicated server is now running!" (`:415`) while `gm_bGameOn` is false; the loop then only calls `GameInactive()` at up to `ded_iMaxFPS` (`:475-479`) and never exits. Headless supervisors cannot detect the failure. | cited | Highest functional fix; upstream-applicable. |
@@ -163,7 +163,7 @@ Value = how much it unblocks or protects (H/M/L). Effort in person-days at the ย
 | Pri | ID | Fix | Value | Effort | Risk | EXT? |
 |---|---|---|---|---|---|---|
 | 1 | DS-1 | Check `StartGame`/`NewGame` result in `RoundBegin`/`ForceNextMap`; on failure log, print a real error and exit non-zero (H4). Add distinct exit codes (usage, init, level, signal). | H | 0.5 | Low | Yes |
-| 2 | DS-2 | Parser hardening of the remote-admin path (H1, details withheld until disclosed); make `_bRunning` `volatile sig_atomic_t`, ignore `SIGPIPE` (H3); optional constant-time compare and rate limit (H2). | H | 1-2 | Low | Yes (report H1 privately first) |
+| 2 | DS-2 | Input hardening for H1 (details withheld until disclosed); make `_bRunning` `volatile sig_atomic_t`, ignore `SIGPIPE` (H3); optional constant-time compare and rate limit (H2). | H | 1-2 | Low | Yes (report H1 privately first) |
 | 3 | DS-3 | Headless dependency removal: guard `RT_FixModelNormals` and `LCDInit` for `_bDedicatedServer` (F5, F6); declare `srt_bFlashlightEnable` or guard the `SetINDEX` calls when RT is not compiled (F2a); extend the Unix audio guard to Windows (F7). | M | 1-2 | Low-Med | Partly: LCD/audio guards yes; the RT items are SSTRE-only |
 | 4 | DS-4 | Windows: delay-load `vulkan-1.dll` (or probe) so `DedicatedServer.exe` starts without a Vulkan loader (F3); Linux: evaluate `USE_SYSTEM_VULKAN=OFF` for a dedicated-only configuration or `dlopen`. | M | 1-2 | Med | Yes for the linker change |
 | 5 | DS-5 | Multiplayer parity review of SSTRE simulation-side code: remove or make state-neutral the RT-only `BodyRemoveItem` call; prove with a mixed RT/raster session (F2b). | H | 1 + run | Med | No (SSTRE) |
@@ -195,7 +195,7 @@ Rules: [testing policy](../policies/testing-policy.md): cheapest test that answe
 | V9 | Stability and resources | 60 min soak, 4 then 16 simulated players (bot or recorded client), `ded_iMaxFPS` 100 and 30; sample CPU, RSS, handles, log size at 10 s | no growth trend, no crash, CPU and RSS recorded | Quiet mode: only after E3; this is a CPU measurement. |
 | V10 | Network isolation proof | `--network none` and an internal network with no published ports; capture `ss`/strace | 0 non-loopback connects, 0 DNS, no heartbeat | Repeats the EXP-017 R4 method on the current revision. |
 | V11 | Windows headless host | start `DedicatedServer.exe` without `vulkan-1.dll` and without `RayTracedGL1.dll`; check audio devices opened | starts, or the exact import failure recorded (F3, F4, F7) | In a throw-away VM or sandbox. |
-| V12 | Hardening | fuzz the `MSG_EXTRA`/`rcmd` path and GameAgent queries with ASan | no overflow after DS-2; H1 confirmed or refuted before DS-2 | Container only, loopback. |
+| V12 | Hardening | fuzz the network receive paths and GameAgent queries with ASan | no overflow after DS-2; H1 confirmed or refuted before DS-2 | Container only, loopback. |
 | V13 | Graceful shutdown under load | SIGTERM with clients connected, during level load, and during a round change | clean exit within a time limit, client sees a disconnect message | |
 
 Coverage statement for this track: **executed: none; reused: none (earlier runs are at other revisions); deferred: V0-V13; skipped: none.** Candidate reuse per the ledger: re-check `runs.jsonl` for a dedicated-server run at the same revision, config and code path before each stage; none was found at S1 (a search of the ledger for the dedicated-server runs returned nothing).
