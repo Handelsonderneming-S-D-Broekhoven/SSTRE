@@ -5,7 +5,7 @@
 | Dossier | RD-021 |
 | Author | Track SUP, 2026-11-29 |
 | Date | 2026-11-29 |
-| Status | **Draft.** Design written while a quiet-mode GPU benchmark (track E3) held the machine. Evidence so far (§14.1): the pure-core suite passes (46/46), and the real-process suite passed 7/7 once. **Not yet measured:** missed-completion latency (the first run's latency figure was invalid, a test bug since fixed), the idle overhead profile and the benchmark A/B. These wait for the end of the owner runtime hold of 2026-11-29 17:26 CET. Every cost figure below is an estimate **[ASM]** until the §15 measurements exist. |
+| Status | **Draft.** Design written while a quiet-mode GPU benchmark (track E3) held the machine. Evidence (§14.1): pure-core suite 46/46; real-process suite 7/7; **measured** missed-completion latency 12.9 s; **measured** 20-min idle overhead (§15.1). **Pending:** the benchmark A/B (§15 step 2), queued after the Preview4 WPN2 R1 session by lead decision. §8 figures marked [ASM] are the original estimates; §15.1 has the measurements. |
 | Origin | Owner [issue #58, comment 7258633875](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/58#issuecomment-7258633875) and [issue #68](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/68); work package POC-125 ([backlog](../backlog.md)). A standing operations track, not a Preview3 or M1 gate. |
 | Skeleton | Local only, not in the repository: `G:\sstre-tmp\sup\src\` (`sstre_job.py`, `sstre_supervisor.py`, `sup_reconcile.py`, `sup_sampler.py`, `sup_common.py`, `tests\`). Python stdlib, `python -I`, ASCII. |
 | Related | [RD-008](./RD-008-testing-release.md), [RD-014](./RD-014-rt-performance.md) (benchmark protocol), [testing policy](../policies/testing-policy.md), [GitHub communication policy](../policies/github-communication.md) |
@@ -303,8 +303,12 @@ Two suites, both written and compiled but **not run** yet. `tests\test_scenarios
 | 2026-11-29 17:35 CET, `test_scenarios.py` | 39/39 OK |
 | 2026-11-29 about 17:37 CET, `test_integration.py` | 7/7 OK in 40.8 s. The printed latency (0.0 s) was **invalid**: the test sampled the exit record's time only before blocking on the follower's output. The test is fixed (it now reads the record's mtime after the line arrives); a valid number needs a rerun after the owner hold. |
 | 2026-11-29 after the lead decisions, `test_scenarios.py` | 46/46 OK (adds v1 report-only, the owner-hold marker, PID reuse) |
+| 2026-11-29 17:46 CET, fake-root smoke of the new `gpu-lock.ps1` (`sup\locktest\smoke.ps1`) | 13/13 PASS: `mode=run`/`mode=acquire` written; reused-PID ticket pruned, live and unparsable tickets kept; OWNER-HOLD blocks `acquire` (exit 2, no lock), `status` shows it, `HOLD-WAIT` logged; a queued waiter stays blocked during the hold and acquires after it is lifted; quiet flag with a reused PID pruned, live one kept. It caught one bug before installation: a `Write-Output` inside `Acquire` made a hold-blocked acquire report `ACQUIRED` (exit 0); fixed with `Write-Host`. Installed 17:47 (backup `gpu-lock.ps1.bak-20261129-174418`). |
+| 2026-11-29 18:01 CET, **ticket 1** inside `gpu-lock.ps1 run -Owner SUP -Quiet` (FIFO, between other tracks' holds), `test_integration.py` | **7/7 OK** in 38.9 s. **Missed-completion latency 12.9 s** (detached job exit record to the `SUP-DONE` line on the follower's stdout, default 15 s tick); bound 60 s. Ledger `20261129182248-SUP-5179`. |
 
-Per acceptance scenario, pass (pure + real-process suites) or pending: lost completion event **pass**; detached success/failure **pass**; stale lock **pass**; agent restart **pass**; supervisor restart **pass**; duplicate event and no duplicate dispatch **pass**; idle with eligible queue **pass** (pure); deliberate idle and owner hold **pass** (pure); benchmark isolation **pass** for the logic, **A/B pending**; missed completion within 60 s **pass** for the logic, **measurement pending**; pause/disable/audit **pass**; overhead **pending**.
+Per acceptance scenario: lost completion event **pass**; detached success/failure **pass**; stale lock **pass**; agent restart **pass**; supervisor restart **pass**; duplicate event and no duplicate dispatch **pass**; idle with eligible queue **pass** (pure); deliberate idle and owner hold **pass** (pure, plus the gpu-lock smoke); missed completion within 60 s **pass (12.9 s measured)**; pause/disable/audit **pass**; measured overhead **pass** for the idle profile (§15.1); benchmark isolation **pass** for the logic, **A/B pending**.
+
+Findings from the real runs: (1) the follower reported "daemon not running" once at start, because a daemon spawned together with it had not yet written its heartbeat; a start grace of 3 ticks + 10 s was added (pure suite still 46/46). (2) A real finding during the profile: `L:` (the workspace drive) had **6.6 GiB free**, below the 20 GiB limit, and R16 re-alerted after 15 min as designed.
 
 ## 15. Overhead measurement plan
 
@@ -314,6 +318,19 @@ Per acceptance scenario, pass (pure + real-process suites) or pending: lost comp
 4. Record the results in this dossier and in `runs.jsonl` (track SUP, stage research), then move the status from draft to reviewed.
 
 The A/B needs about 8 benchmark blocks (about 60 to 80 GPU-minutes); it is scheduled by the lead like any GPU work and must not run while a supervisor is already deployed (the singleton would refuse the test daemon).
+
+### 15.1 Measured idle overhead (ticket 1, 2026-11-29 18:02-18:22 CET)
+
+Shortened from the planned 30 min to **20 min** (1200 s) so that the tests and the profile fit one gpu-lock hold of at most 30 min (lead instruction). Daemon + follower in a separate state root, paused (full detection, no actions), production thresholds, **GPU sampling forced on** (`sample_gpu_quiet_s=15`) although our own quiet flag was up, so the `nvidia-smi -l 15` child ran the whole time (the non-quiet worst case). Meter: `tests\measure_overhead.py` (`GetProcessTimes`, `GetProcessMemoryInfo`, `GetProcessIoCounters`) on the three PIDs.
+
+| Process | CPU time in 1200 s | % of one core | Peak working set | IO |
+|---|---|---|---|---|
+| daemon (15 s tick, sampler, PDH) | 0.031 s | 0.003 % | 28.8 MiB | 187 KiB |
+| `nvidia-smi -l 15` child | below resolution (0.000 s) | about 0 % | 29.2 MiB | 5 KiB |
+| follower (2 s poll) | below resolution (0.000 s) | about 0 % | 24.3 MiB | 77 KiB |
+| **total** | **0.031 s** | **0.0002 % of the 12-thread machine** | **82 MiB** | 269 KiB |
+
+Reading: CPU cost is far below the §8 estimate (0.02 to 0.03 % of a core) and effectively zero. Windows charges thread CPU time at clock-tick granularity (about 15.6 ms), so values this small are sampled lower bounds; even assuming one full tick per daemon cycle (80 ticks) would give at most 1.25 s, or 0.1 % of one core. **Memory is higher than estimated** (82 MiB for three processes instead of below 40 MB), mostly the per-process baseline of the Python 3.10 (Store) interpreter and of `nvidia-smi`; it is still negligible on this host (12 GiB of RAM available during the run). During a protected benchmark the `nvidia-smi` child is not running (§8), which leaves about 53 MiB. Samples were valid throughout (for example GPU P8, 36 C, 0 % util, 480 MiB VRAM at the end).
 
 ## 16. Risks and assumptions
 
