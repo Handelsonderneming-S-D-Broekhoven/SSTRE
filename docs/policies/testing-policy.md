@@ -40,3 +40,7 @@ Every local runtime, GPU or benchmark run is recorded in a shared ledger on the 
 
 - Each experiment report (EXP) and each preview acceptance report has a coverage table: required item → executed / reused (run id) / skipped / deferred / invalidated, plus outstanding coverage.
 - The lead reports per milestone: number of runs and GPU minutes per stage, runs avoided through reuse, and any duplicate runs found, all taken from the ledger and the GPU-lock log.
+
+## 6. Test hardware availability
+
+- AMD RDNA2 Linux hardware is not available at present. The owner intends to allocate hardware from trading inventory soon (decision 2026-11-29, [issue #58 comment 7256356526](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/58#issuecomment-7256356526)). Physical AMD validation is deferred until availability is confirmed; it does not block current work. No report, matrix or release note may claim AMD validation until it has run on real hardware. Emulation evidence (RD-015) is labelled as such.

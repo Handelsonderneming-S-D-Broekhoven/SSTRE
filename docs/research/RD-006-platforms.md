@@ -133,7 +133,7 @@ Consequences for ADR-0007 [ASM]:
 
 ## 4. Assumptions and unknowns
 
-- U1. Actual RT performance on the Steam Deck, Intel Arc and older AMD RDNA2 for RTGL1 v1.1.0 is unmeasured.
+- U1. Actual RT performance on the Steam Deck, Intel Arc and older AMD RDNA2 for RTGL1 v1.1.0 is unmeasured. AMD RDNA2 Linux hardware is not available yet (owner intends to allocate some soon); physical AMD validation is deferred until confirmed and never claimed before ([issue #58 comment 7256356526](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/58#issuecomment-7256356526)).
 - U2. Whether Xbox Dev Mode (retail console developer mode, https://learn.microsoft.com/en-us/windows/uwp/xbox-apps/devkit-activation, not fetched) permits Vulkan or DXR for UWP or GDK apps, and its distribution limits.
 - U3. Switch 2 Vulkan support and exposure of the RT API [NDA].
 - U4. Whether a GPL-2.0 engine can be legally combined with a private platform layer for consoles (Agent E).
