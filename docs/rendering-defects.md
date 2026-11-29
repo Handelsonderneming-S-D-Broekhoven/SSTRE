@@ -32,27 +32,28 @@ Side exits: `deferred` (to Preview4 or a later stage, with reason), `wont-fix` (
 
 | ID | Title | Campaign | Renderer | Kind | Severity | Status | Owner track | POC |
 |---|---|---|---|---|---|---|---|---|
-| [RDF-001](#rdf-001-interiors-almost-black-in-rt) | Interiors almost black in RT | TFE, TSE | RT | unknown (engine/RT layer suspected) | S1 | triaged | LIGHT (L1, L2) | POC-75..79 |
-| [RDF-002](#rdf-002-translucent-light-volumes-drawn-as-white-boxes) | Translucent light volumes drawn as white boxes | TFE, TSE [ASM] | RT | unknown (engine/RTGL1 suspected) | S2 | triaged | FXT (L3) | POC-80, POC-81 |
-| [RDF-003](#rdf-003-lightning-looks-like-an-outlined-flashing-texture) | Lightning looks like an outlined flashing texture | TSE [ASM: both] | unknown | unknown | S2 | triaged | FXT (FX1) + A3 | POC-82, POC-83, POC-85 |
+| [RDF-001](#rdf-001-interiors-almost-black-in-rt) | Interiors almost black in RT | TFE, TSE | RT | unknown (engine/RT layer suspected) | S1 | verified | LIGHT (L1, L2) | POC-75..79 |
+| [RDF-002](#rdf-002-translucent-light-volumes-drawn-as-white-boxes) | Translucent light volumes drawn as white boxes | TFE, TSE [ASM] | RT | unknown (engine/RTGL1 suspected) | S2 | verified | FXT (L3) | POC-80, POC-81 |
+| [RDF-003](#rdf-003-lightning-looks-like-an-outlined-flashing-texture) | Lightning looks like an outlined flashing texture | TSE [ASM: both] | unknown | unknown | S2 | verified | FXT (FX1) + A3 | POC-82, POC-83, POC-85 |
 | [RDF-004](#rdf-004-sky-streaks-in-tse-1_1_palenque-rt) | Sky streaks in TSE `1_1_Palenque` RT | TSE | RT | engine | S3 | investigating | engine-other (R1 proposal) → lead | POC-89 |
-| [RDF-005](#rdf-005-chainsaw-first-person-particles-not-drawn-in-rt) | Chainsaw first-person particles not drawn in RT | TSE | RT | engine | S3 | triaged | FXP (FX2) | POC-84 |
+| [RDF-005](#rdf-005-chainsaw-first-person-particles-not-drawn-in-rt) | Chainsaw first-person particles not drawn in RT | TSE | RT | engine | S3 | verified | FXP (FX2) | POC-84 |
 | [RDF-006](#rdf-006-se1-fog-and-haze-not-shown-in-rt) | SE1 fog and haze not shown in RT | TFE, TSE | RT | engine (+RTGL1) | S2 | root-caused | FXT | POC-80, POC-83 |
 | [RDF-007](#rdf-007-engine-screenshots-grey-in-vulkan) | Engine screenshots grey in Vulkan | TFE, TSE | Vulkan raster, RT | engine | S4 | root-caused | engine-other (lead to assign) | POC-45 |
 | [RDF-008](#rdf-008-rt-options-listed-in-the-vulkan-rendering-options-menu) | RT options listed in the Vulkan rendering-options menu | TFE, TSE | Vulkan raster, OpenGL [ASM] | engine | S4 | triaged | UI1 | POC-87 |
 | [RDF-009](#rdf-009-sky-instead-of-distant-hillside-in-tse-1_1_palenque-rt) | Sky drawn instead of distant hillside in TSE `1_1_Palenque` RT | TSE | RT | not a defect | — | wont-fix | none | POC-89 |
-| [RDF-010](#rdf-010-under-water-looks-like-open-air-in-tse-rt-no-water-medium) | Under water looks like open air in TSE RT | TSE | RT | engine | S3 | root-caused | FXT | POC-80 |
-| [RDF-011](#rdf-011-first-person-weapon-framed-differently-in-rt-weapon-fov-ignored) | First-person weapon framed differently in RT (weapon FOV ignored) | TFE, TSE | RT | engine | S2 | root-caused | WPN | POC-96 |
+| [RDF-010](#rdf-010-under-water-looks-like-open-air-in-tse-rt-no-water-medium) | Under water looks like open air in TSE RT | TSE | RT | engine | S3 | fix-in-progress | FXT | POC-80 |
+| [RDF-011](#rdf-011-first-person-weapon-framed-differently-in-rt-weapon-fov-ignored) | First-person weapon framed differently in RT (weapon FOV ignored) | TFE, TSE | RT | engine | S2 | verified | WPN | POC-96 |
 | [RDF-012](#rdf-012-lens-flares-and-light-coronas-missing-in-vulkan-raster) | Lens flares and light coronas missing in Vulkan raster | TSE (TFE to check) | Vulkan raster | engine (inherited from Classic-VK) | S3 | triaged | FXT | POC-83 |
 | [RDF-013](#rdf-013-sunlit-outdoor-scenes-brighter-and-flatter-in-rt-than-in-raster) | Sunlit outdoor scenes brighter and flatter in RT | TSE | RT | engine | S3 | triaged | LIGHT | POC-76 |
-| [RDF-014](#rdf-014-weapon-viewmodel-clips-into-walls-layers-not-separated-framing-too-zoomed-out) | Weapon viewmodel clipping, layering and framing | TFE, TSE [ASM] | to establish | engine | S2 | triaged | WPN | POC-96 |
-| [RDF-015](#rdf-015-tse-chainsaw-model-shows-graphical-glitches) | TSE chainsaw model glitches | TSE | to establish | unknown | S3 | new | WPN | POC-97 |
+| [RDF-014](#rdf-014-weapon-viewmodel-clips-into-walls-layers-not-separated-framing-too-zoomed-out) | Weapon viewmodel clipping, layering and framing | TFE, TSE [ASM] | to establish | engine | S2 | fixed | WPN | POC-96 |
+| [RDF-015](#rdf-015-tse-chainsaw-model-shows-graphical-glitches) | TSE chainsaw model glitches | TSE | to establish | unknown | S3 | verified | WPN | POC-97 |
 | [RDF-016](#rdf-016-ultrawide-aspect-ratios-match-no-aspect-adjuster-window) | Ultrawide aspect ratios match no adjuster window | TFE, TSE | all | engine | S2 | root-caused | WPN | POC-96 |
 | [RDF-017](#rdf-017-hud-scales-by-width-only-and-is-about-134-too-large-on-ultrawide) | HUD scales by width only (1.34× on ultrawide) | TFE, TSE | all | engine | S3 | root-caused | UI1 (follow-up) | POC-87 |
 | [RDF-018](#rdf-018-console-last-lines-overlap-the-corner-logo-in-the-menu-at-1440p) | Console last-lines overlap the menu corner logo at 1440p | TFE, TSE [ASM] | all | engine | S4 | triaged | UI1 (follow-up) | POC-87 |
-| [RDF-019](#rdf-019-tfe-weapon-shows-a-magentacyan-checker-texture-in-rt-test-override-shipped-in-preview2) | TFE weapon shows a checker test texture in RT (test override shipped) | TFE | RT | asset-processing (packaging) | S2 | fix-in-progress | Integration | POC-92 |
+| [RDF-019](#rdf-019-tfe-weapon-shows-a-magentacyan-checker-texture-in-rt-test-override-shipped-in-preview2) | TFE weapon shows a checker test texture in RT (test override shipped) | TFE | RT | asset-processing (packaging) | S2 | verified | Integration | POC-92 |
 | [RDF-020](#rdf-020-flashlight-hint-shown-in-tfe-rt-although-tfe-has-no-flashlight-binding) | Flashlight hint shown in TFE RT without a binding | TFE | RT | engine | S3 | triaged | engine-other | — |
 | [RDF-021](#rdf-021-blue-light-beam-effect-at-the-end-of-the-tse-3_3-corridor-missing-in-rt) | Blue light-beam effect missing in RT (TSE 3_3) | TSE | RT | engine | S3 | triaged | FXT (R1 proposal) | POC-80 |
+| [RDF-022](#rdf-022-tse-2_1-marker-1-renders-black-in-rt) | TSE `2_1` marker 1 renders black in RT | TSE | RT | engine (RT layer) [ASM] | S2 | new | LIGHT | POC-76 |
 
 ## Entry template
 
@@ -101,7 +102,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Regression test | lit interior and intentionally dark checkpoints of the validation level set; P3-1, P3-2, P3-3. R1 harness: `matrix.ps1 -Ids tse-corr-2_1m3,tse-vol-2_4m1,tfe-corr-03m8,tfe-room-04m6 -Configs cvk,rt-orig,fix` with LIGHT's Bin, metric RT luma vs `cvk` (target within ±25 % at fixed exposure, no area < 50 % of raster) |
 | Performance implications | to be measured per step (no point-light explosion; ambient term target ≤ 0.5 ms at 1440p [ASM]) |
 | Owner track / POC | LIGHT (L1, L2), POC-75..79 |
-| Status | triaged (2026-11-28) |
+| Status | **verified** (2026-11-28, INT, [EXP-028](experiments/EXP-028-preview3-integration.md)): on the 0.1.0-preview3 candidate the lit-interior checkpoints `tse-corr-2_1m3`, `tse-vol-2_4m1`, `tfe-room-04m6`, `tfe-water-09m5` pass P3-1 (corrected RT mean luminance ≥ 50 % of Vulkan raster, ≤ 25 % near-black pixels) with no per-level lights; fixed by LIGHT (`srt_iLegacyLights` 3). Under free auto exposure the corrected RT was 2–4× brighter than raster on intentionally dark checkpoints; the final candidate (`68e9385d`) uses clamped exposure (`srt_iExposureMode` 2, LIGHT3): 1.17× and 2.22× on the two dark checkpoints, P3-2 partial pending the owner decision (issue #56) |
 | Links | [EXP-017](experiments/EXP-017-engine-integration.md), [EXP-018](experiments/EXP-018-rt-tse.md) |
 
 ### RDF-002: Translucent light volumes drawn as white boxes
@@ -122,7 +123,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Regression test | light-volume checkpoints (P3-4) and transparent-material checkpoints (P3-7) |
 | Performance implications | compositing pass cost to be measured; volumetrics configurable |
 | Owner track / POC | FXT (L3), POC-80, POC-81 |
-| Status | triaged (2026-11-28) |
+| Status | **verified** (2026-11-28, INT, [EXP-028](experiments/EXP-028-preview3-integration.md)): `tse-vol-2_4m1` on the candidate shows no white or grey boxes (FXT `srt_iTranslucentBrushMode`, `srt_iEffectModelShading`); the shafts are faint under auto exposure. P3-4 coverage (≥ 4 scenes on ≥ 2 levels per campaign) and the lead's review are still open |
 | Links | — |
 
 ### RDF-003: Lightning looks like an outlined flashing texture
@@ -143,7 +144,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Regression test | lightning checkpoints in C1..C7 + corrected RT (P3-5); alpha metrics (P3-6) |
 | Performance implications | RT emissive path cost to be measured |
 | Owner track / POC | FXT (FX1) with A3, POC-82, POC-83, POC-85 |
-| Status | triaged (2026-11-28) |
+| Status | **verified** (2026-11-28, INT, [EXP-028](experiments/EXP-028-preview3-integration.md)): TSE `1_0_InTheLastEpisode` storm on the candidate with `srt_bRasterGammaBlend` 1 and 0: bolts drawn as blended additive lines, no outlined texture (FXT `srt_iAdditiveEffectMode`); the lead's P3-5 review of all configurations is pending |
 | Links | — |
 
 ### RDF-004: Sky streaks in TSE 1_1_Palenque RT
@@ -185,7 +186,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Regression test | first-person weapon particle checkpoint; crash regression on `1_2_Palenque` |
 | Performance implications | small (a few dynamic particles per frame) [ASM] |
 | Owner track / POC | FXP (FX2), POC-84 |
-| Status | triaged (2026-11-28) |
+| Status | **verified** (2026-11-28, INT, [EXP-028](experiments/EXP-028-preview3-integration.md)): TSE `1_2_Palenque` RT, chainsaw fired in first person: particles drawn, no crash (FXP `srt_bParticlesFirstPerson`) |
 | Links | [EXP-017](experiments/EXP-017-engine-integration.md) |
 
 ### RDF-006: SE1 fog and haze not shown in RT
@@ -290,7 +291,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Regression test | `tse-sky-1_1m0` (RT tint vs raster), `tfe-water-09m5`; EXP-018 A1 far-field check must not regress |
 | Performance implications | none (media type is already supported by RTGL1) |
 | Owner track / POC | FXT (lead decision 2026-11-28), together with RDF-006 |
-| Status | root-caused (2026-11-28, R1) |
+| Status | fix-in-progress (2026-11-28, INT, [EXP-028](experiments/EXP-028-preview3-integration.md)): FOG's `srt_iUnderwaterMediumMode` is in the candidate with default 0. Lead-requested A/B with mode 1 and `water_density_multiplier` 0.2: TSE `tse-sky-1_1m0` moves closer to Vulkan (luma 43.4 vs 66.4 at mode 0, Vulkan 31.7), TFE `tfe-water-09m5` moves away (81.6 vs 58.9, Vulkan 29.9); default left at 0 |
 | Links | [EXP-018](experiments/EXP-018-rt-tse.md), [EXP-025](experiments/EXP-025-rendering-audit.md) |
 
 ### RDF-011: First-person weapon framed differently in RT (weapon FOV ignored)
@@ -311,7 +312,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Regression test | weapon silhouette overlap RT vs `vk-orig` on `tse-out-1_3m10` and `tfe-out-06m2` (frozen frame) |
 | Performance implications | none |
 | Owner track / POC | WPN (lead decision 2026-11-28), POC-96, together with RDF-014/016 |
-| Status | root-caused (2026-11-28, R1) |
+| Status | **verified** (2026-11-28, INT, [EXP-028](experiments/EXP-028-preview3-integration.md)): `tfe-out-06m2` corrected RT draws the weapon with the same framing as Vulkan raster (WPN `gfx_iViewmodelFOVMode`, `srt_bViewmodelProjection`) |
 | Links | [EXP-025](experiments/EXP-025-rendering-audit.md) |
 
 ### RDF-012: Lens flares and light coronas missing in Vulkan raster
@@ -374,7 +375,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Regression test | R1 checkpoints with a weapon near a wall (to be added) plus `tse-out-1_3m10`, `tfe-out-06m2` |
 | Performance implications | none expected |
 | Owner track / POC | WPN, POC-96 |
-| Status | triaged (2026-11-28) |
+| Status | fixed (2026-11-28, merged on SSTRE-Engine `m01/integration`, [EXP-028](experiments/EXP-028-preview3-integration.md)): framing as RDF-011; the weapon-near-wall checkpoint is not in the harness yet, so not verified |
 | Links | RDF-011, RDF-016 |
 
 ### RDF-015: TSE chainsaw model shows graphical glitches
@@ -395,7 +396,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Regression test | chainsaw first-person checkpoint (to be defined by WPN; harness `-Extra` can select the weapon) |
 | Performance implications | unknown |
 | Owner track / POC | WPN, POC-97 |
-| Status | new (2026-11-28) |
+| Status | **verified** (2026-11-28, INT, [EXP-028](experiments/EXP-028-preview3-integration.md)): TSE chainsaw in RT on the candidate shows no black bar (WPN `srt_bWeaponNormalsOriented`) |
 | Links | RDF-005 (distinct) |
 
 ### RDF-016: Ultrawide aspect ratios match no aspect adjuster window
@@ -479,7 +480,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Regression test | `tfe-out-06m2` `rt-enh` and `rt-orig`: weapon without checker pattern; packaging manifest check |
 | Performance implications | none |
 | Owner track / POC | Integration (POC-92, lead decision); the packaging check goes into the preview3 assembly script |
-| Status | fix-in-progress (2026-11-28): the lead quarantined the files in the VS-A and other track runtimes; preview2 stays unchanged as the reference |
+| Status | **verified** (2026-11-28, INT, [EXP-028](experiments/EXP-028-preview3-integration.md)): the Preview3 assembly rebuilds `OverridenTextures` and refuses every file that the slice package manifests did not produce (negative test with the EXP-009 file: refused); `tfe-out-06m2` RT shows the weapon without the checker pattern. Preview2 stays unchanged as the reference |
 | Links | [EXP-025](experiments/EXP-025-rendering-audit.md), [EXP-009](experiments/EXP-009-rt-transplant-spike.md) |
 
 ### RDF-020: Flashlight hint shown in TFE RT although TFE has no flashlight binding
@@ -523,3 +524,24 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Owner track / POC | FXT (R1 proposal), POC-80 |
 | Status | triaged (2026-11-28) |
 | Links | RDF-002, [EXP-025](experiments/EXP-025-rendering-audit.md) |
+
+### RDF-022: TSE 2_1 marker 1 renders black in RT
+
+| Field | Value |
+|---|---|
+| ID | RDF-022 |
+| Reported | 2026-11-28, FOGA comparison run, filed by INT ([EXP-028](experiments/EXP-028-preview3-integration.md)) |
+| Reproduction | TSE `2_1_Ziggurrat`, coop marker 1, frozen frame (R1 harness): SSTRE Vulkan raster luma 36.1 with 27 % near-black pixels; RT (preview2 `rt-enh`) luma 0.9 with 99 % near-black; the FOGA build (`m01/foga`, without LIGHT's light conversion) is identical (0.9 / 99 %). Not yet checked on the Preview3 candidate with LIGHT's conversion |
+| Campaign | TSE |
+| Renderer | RT; Vulkan raster as intended |
+| Affected class | world lighting at the level start (classes to be listed) |
+| Kind | engine (RT layer) [ASM] |
+| Severity | S2: a whole start area unplayably dark (same symptom as RDF-001) |
+| Suspected root cause | [ASM] the same missing legacy light contributions as RDF-001; possibly related to the old low TSE `2_1` RT frame rate (15.8 FPS, RD-014), for example a light or geometry budget overflow in this level |
+| Confirmed root cause | not yet |
+| Proposed universal correction | as RDF-001 (no per-level lights) |
+| Regression test | `tse-2_1m1` (to be added to the R1 scene set) `fix` vs `vk-enh`: P3-1 thresholds |
+| Performance implications | to be measured together with the 2_1 frame-rate item |
+| Owner track / POC | LIGHT, POC-76 |
+| Status | new (2026-11-28) |
+| Links | RDF-001, [EXP-028](experiments/EXP-028-preview3-integration.md) |
