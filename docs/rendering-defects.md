@@ -45,8 +45,8 @@ Side exits: `deferred` (to Preview4 or a later stage, with reason), `wont-fix` (
 | [RDF-011](#rdf-011-first-person-weapon-framed-differently-in-rt-weapon-fov-ignored) | First-person weapon framed differently in RT (weapon FOV ignored) | TFE, TSE | RT | engine | S2 | verified | WPN | POC-96 |
 | [RDF-012](#rdf-012-lens-flares-and-light-coronas-missing-in-vulkan-raster) | Lens flares and light coronas missing in Vulkan raster | TSE (TFE to check) | Vulkan raster | engine (inherited from Classic-VK) | S3 | triaged | FXT | POC-83 |
 | [RDF-013](#rdf-013-sunlit-outdoor-scenes-brighter-and-flatter-in-rt-than-in-raster) | Sunlit outdoor scenes brighter and flatter in RT | TSE | RT | engine | S3 | triaged | LIGHT | POC-76 |
-| [RDF-014](#rdf-014-weapon-viewmodel-clips-into-walls-layers-not-separated-framing-too-zoomed-out) | Weapon viewmodel clipping, layering and framing | TFE, TSE [ASM] | to establish | engine | S2 | fixed | WPN | POC-96 |
-| [RDF-015](#rdf-015-tse-chainsaw-model-shows-graphical-glitches) | TSE chainsaw model glitches | TSE | to establish | unknown | S3 | verified | WPN | POC-97 |
+| [RDF-014](#rdf-014-weapon-viewmodel-clips-into-walls-layers-not-separated-framing-too-zoomed-out) | Weapon viewmodel clipping, layering and framing | TFE, TSE [ASM] | to establish | engine | S2 | fix in Preview4 (viewmodel fit), pending owner retest #28 | WPN | POC-96 |
+| [RDF-015](#rdf-015-tse-chainsaw-model-shows-graphical-glitches) | TSE chainsaw model glitches | TSE | to establish | unknown | S3 | fix in Preview4 (viewmodel fit), pending owner retest #31 | WPN | POC-97 |
 | [RDF-016](#rdf-016-ultrawide-aspect-ratios-match-no-aspect-adjuster-window) | Ultrawide aspect ratios match no adjuster window | TFE, TSE | all | engine | S2 | root-caused | WPN | POC-96 |
 | [RDF-017](#rdf-017-hud-scales-by-width-only-and-is-about-134-too-large-on-ultrawide) | HUD scales by width only (1.34× on ultrawide) | TFE, TSE | all | engine | S3 | root-caused | UI1 (follow-up) | POC-87 |
 | [RDF-018](#rdf-018-console-last-lines-overlap-the-corner-logo-in-the-menu-at-1440p) | Console last-lines overlap the menu corner logo at 1440p | TFE, TSE [ASM] | all | engine | S4 | triaged | UI1 (follow-up) | POC-87 |
@@ -375,7 +375,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Regression test | R1 checkpoints with a weapon near a wall (to be added) plus `tse-out-1_3m10`, `tfe-out-06m2` |
 | Performance implications | none expected |
 | Owner track / POC | WPN, POC-96 |
-| Status | fixed (2026-11-28, merged on SSTRE-Engine `m01/integration`, [EXP-028](experiments/EXP-028-preview3-integration.md)): framing as RDF-011; the weapon-near-wall checkpoint is not in the harness yet, so not verified |
+| Status | **fix in Preview4 (viewmodel fit), pending owner retest #28** (2026-11-29). Preview3 (`m01/integration`, [EXP-028](experiments/EXP-028-preview3-integration.md)) fixed the framing (as RDF-011) but not the RT clipping: owner #28 not accepted, the RT weapon intersects walls at oblique angles (EXP-026b). Preview4 (`m01/preview4`) adds `srt_iViewmodelFit` (default 1): the traced weapon is kept inside `srt_fViewmodelSafeRadius` 0.35 m of the eye, image unchanged. Not covered: enemies/doors closer than the radius (RT first-person layer, EXP-026b phase 2, not in Preview4). |
 | Links | RDF-011, RDF-016 |
 
 ### RDF-015: TSE chainsaw model shows graphical glitches
@@ -396,7 +396,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Regression test | chainsaw first-person checkpoint (to be defined by WPN; harness `-Extra` can select the weapon) |
 | Performance implications | unknown |
 | Owner track / POC | WPN, POC-97 |
-| Status | **verified** (2026-11-28, INT, [EXP-028](experiments/EXP-028-preview3-integration.md)): TSE chainsaw in RT on the candidate shows no black bar (WPN `srt_bWeaponNormalsOriented`) |
+| Status | **fix in Preview4 (viewmodel fit), pending owner retest #31** (2026-11-29). Preview3 ([EXP-028](experiments/EXP-028-preview3-integration.md)): no black bar in RT (WPN `srt_bWeaponNormalsOriented`). Preview4: the chainsaw blade no longer disappears into walls in RT (`srt_iViewmodelFit` 1, EXP-026b). Owner retest of #31 pending. |
 | Links | RDF-005 (distinct) |
 
 ### RDF-016: Ultrawide aspect ratios match no aspect adjuster window
