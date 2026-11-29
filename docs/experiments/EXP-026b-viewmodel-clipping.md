@@ -7,10 +7,11 @@
 | Work package | POC-96 follow-up: owner did not accept #28. Weapon clipping into walls is still visible on practically all weapons in manual play |
 | Register | RDF-011 (RT weapon framing / wall clipping), proposed reopen + new entry (section 7) |
 | Engine reference | SSTRE-Engine `m01/integration` @ `68e9385d` (0.1.0-preview3); RTGL1 `m01/foga-rtgl1` @ `ae157d8` |
-| Status | **DRAFT. Investigation only ([DOC]/[SRC]/[ASM]). Nothing in this document is tested at runtime.** Runtime reproduction waits until track E3 releases the machine (quiet mode); section 6 is the plan |
+| Status | Investigation (sections 2 to 5) plus runtime rounds 1 and 2 (section 6, [EXP], research stage). Fix branch SSTRE-Engine `m01/wpn2` |
+| Commits | `c0f3db9c` viewmodel fit, `db37bbff` fit on by default, `54c024a4` fit bound from in-view vertices; experimental (not for Preview4): `700c9b6f` `srt_bViewmodelLayer` + RTGL1 `m01/wpn2-rtgl1` `8df9fb6` |
 | Date | 2026-11-29 |
 
-Evidence labels: [DOC] documents and build files, [SRC] source with file:line, [ASM] assumption or estimate (not verified), [EXP] runtime result (none in this document).
+Evidence labels: [DOC] documents and build files, [SRC] source with file:line, [ASM] assumption or estimate (not verified), [EXP] runtime result.
 
 ## 1. Summary
 
@@ -19,7 +20,8 @@ Evidence labels: [DOC] documents and build files, [SRC] source with file:line, [
 - **Root cause hypothesis (RT).** The preview3 RT fix corrects the *framing*: the weapon is drawn with its own FOV. It provides **no layer separation**. The weapon is still ordinary geometry in the world TLAS, and the primary ray is a single closest-hit trace over world and first-person instances together. The mapping `z' = z * u / k` brings the weapon closer to the eye only by the framing factor k (1.2 for the chainsaw, 1.8 for the shotguns and colts at 16:9). Lateral offsets are unchanged and the depth scale is u = 1 by default. Up to about 0.8 m of weapon still lies in front of the eye. Any surface closer than that wins the closest-hit test: oblique walls, corners and door jambs, ledges, stairs, enemies and moving brushes. The head-on wall tests of EXP-026 (P3/P4) are close to the most favourable case, which explains why they passed. [SRC] + [ASM]
 - **Raster (Vulkan / OpenGL).** The SE1 depth-range partition is intact. The weapon is drawn after the world into depth [0, 0.1] and the world into [0, 0.9], so the weapon covers everything except surfaces within about 1.1 times the world front clip. No source evidence predicts raster clipping. The repro plan still covers raster so this is not assumed. [SRC]
 - **The existing fixes therefore address framing, not clipping.** Their reduction of wall intersection is a side effect of the factor k. The preview3 README line "in RT the weapon has its own projection (no clipping into walls)" overstates this. [SRC]/[DOC]
-- **Proposal.** Phase 1, engine only (about 1 day): "viewmodel fit". A uniform, image-neutral scale keeps the whole RT weapon within a safe radius of the eye, inside the player's collision volume. Phase 2, RTGL1 fork plus engine (about 3 to 4 days): a first-person layer in the primary ray, with first-person geometry traced first and a matching depth path for rasterized first-person parts. That gives the raster guarantee against everything, including enemies. Both go behind cvars, defaults decided after measurement. No per-weapon data.
+- **Confirmed at runtime [EXP] (section 6).** With the preview3 RT code path, the chainsaw blade at an oblique wall in TSE 1_2 is hidden by the wall (33 % of the weapon silhouette); during the attack at the wall 0.8 %. With the viewmodel fit (`srt_iViewmodelFit=1`, now the default) every measured case is at 0.00 to 0.01 %. That covers TSE shotgun, chainsaw, rocket launcher and minigun at 16:9 and 21:9, and the TFE shotgun; in TFE the barrel tip was hidden without the fit. SSTRE Vulkan and OpenGL draw the chainsaw completely over the wall (0.00 %). The fit costs no measurable frame time (TSE demo 3, RT 1440p: 29.6 vs 29.6 FPS). The first-person layer alone shows the hidden parts but lights them from behind the wall (black blade). It stays experimental and off.
+- **Proposal (as investigated).** Phase 1, engine only (about 1 day): "viewmodel fit". A uniform, image-neutral scale keeps the whole RT weapon within a safe radius of the eye, inside the player's collision volume. Phase 2, RTGL1 fork plus engine (about 3 to 4 days): a first-person layer in the primary ray, with first-person geometry traced first and a matching depth path for rasterized first-person parts. That gives the raster guarantee against everything, including enemies. Both go behind cvars, defaults decided after measurement. No per-weapon data.
 
 ## 2. Build provenance [DOC]
 
@@ -101,7 +103,7 @@ No per-weapon or per-level data. All new behaviour sits behind cvars; defaults c
 
 Idea: scale the weapon uniformly towards the eye (x, y, z by the same factor). Every vertex stays on its own camera ray, so the image does not change; this is the existing `srt_fViewmodelDepthScale` mechanism. The factor is chosen automatically, so that the whole weapon fits inside a sphere of radius `r_safe` around the eye. With `r_safe` below the player's collision radius and below the headroom above the eye, no static brush can lie inside that sphere. The weapon then cannot intersect static world geometry, whatever the angle.
 
-- `u_eff = min(srt_fViewmodelDepthScale, r_safe / R)`, where R is the largest eye distance of the mapped weapon. R comes from the weapon's all-frames bounding box (`CModelObject::GetAllFramesBBox`, `Engine/Models/ModelObject.h:83`) mapped to camera space, taking the maximum over the main model and its attachments. One stable value per weapon, so the weapon does not pulse with its animation. The double colt and double shotgun second model uses the same u.
+- `u_eff = min(srt_fViewmodelDepthScale, r_safe / R)`, where R is the largest eye distance of the mapped weapon at scale 1. **As implemented** (`c0f3db9c`, `54c024a4`): R is a per-model max-hold of the measured eye distance of the uploaded, front-clipped vertices that lie inside the view (10 % margin). A weapon's first frame uses 1.0 m. The all-frames bounding box proposed here was dropped. Measured with `srt_bViewmodelStats`, several weapon models upload parts far outside the view: hundreds of vertices up to about 10 m at scale 1, never visible. With those parts in the bound the fit would pull such weapons to 3 to 7 % scale [EXP]. The max-hold keeps one stable value per weapon, so the weapon does not pulse with its animation.
 - Cvars (persistent user): `srt_iViewmodelFit` 0 = off (preview3 behaviour), 1 = fit; proposed dev default 0, proposed default 1 after the test. `srt_fViewmodelSafeRadius` default 0.35 m [ASM], calibrated below the measured collision radius. Debug only, not saved: `srt_bViewmodelStats` prints R, k and u_eff once per second for the repro.
 - Lighting and shadows: the weapon is shaded from positions within `r_safe` of the eye, so world shadows and light on it match the player's own position. There is no light leaking from the other side of a wall. This is close to SE1's viewer-light shading of the weapon. Specular and reflection directions are unchanged, because the normals of the unmodified weapon are kept (`RTModels.cpp:346-383`). The weapon is still absent from world reflections and still casts no shadow on the world (masks unchanged).
 - Known limit 1: rasterized first-person parts nearer than the world front clip (0.25 m) are clipped by the RTGL1 rasterizer, which uses the world projection. The barrel-end flares lie near R * u_eff, about `r_safe`, so `r_safe` must stay above about 0.3 m. Alternative to evaluate: upload rasterized first-person parts with the per-upload view-projection of the weapon (`RTGL1.h:595-599`). That only works if its depth stays consistent with the traced depth.
@@ -116,6 +118,7 @@ The raster guarantee, "the weapon is drawn over everything near the eye", carrie
 - Engine: pass the flag (`srt_bViewmodelLayer`, default 0 until measured) and mark first-person rasterized uploads.
 - Trade-offs: one extra traced primary ray per pixel. The ray is restricted to the tiny first-person BLAS set, so TLAS traversal culls most instances by mask; estimate 0.1 to 0.3 ms at 1440p on the reference GPU [ASM], to be measured under the lock. Used alone, weapon parts that lie behind a wall would be *shown* but lit and shadowed from the other side of the wall. **Phase 2 is therefore meant to be combined with Phase 1**: Phase 1 keeps the shading positions next to the eye, and Phase 2 covers enemies, doors and props. Motion vectors and denoiser inputs come from the hit that is used; first-person surfaces already go through the same path.
 - Effort: RTGL1 about 150 to 250 lines (uniform field, primary trace, one R32F image, raster pipeline variant, API field), engine about 30 lines. About 3 to 4 dev days plus tests. Technical, no asset references, suitable for upstream; coordinated by the lead (RTGL1 changes).
+- **As implemented (experimental, not in Preview4):** RTGL1 `8df9fb6` adds `RgDrawFrameInfo::firstPersonLayer`. `tracePrimaryRay` traces first-person instances first, then the world without them; the global uniform's padding becomes the flag, and the regenerated headers are identical to the hand edits. Engine `700c9b6f` adds `srt_bViewmodelLayer` (default 0). The first-person-only depth for rasterized parts was **not** written. Runtime result [EXP]: with the layer alone, the chainsaw blade parts that lie behind the wall become visible but render black, because they are lit and shadowed at their world position behind the wall. Lead decision: experimental, default 0, not part of Preview4.
 
 ### 4.3 Raster
 
@@ -133,7 +136,61 @@ No change proposed: the SE1 partition already gives the expected result (section
 - Preview3 README "in RT the weapon has its own projection (no clipping into walls)": the next README should say "framing fixed; RT can still show the weapon intersecting nearby geometry (#28, open)".
 - EXP-026 §4.2 "removes most wall intersection" and §8.3 "With the default, P3/P4 show no clipping at the wall": these hold for the head-on case only. Superseded by this document once tested.
 
-## 6. Runtime reproduction plan (after E3; nothing executed)
+## 6. Runtime results, rounds 1 and 2 [EXP]
+
+Revision: SSTRE-Engine `m01/wpn2` (TSE runs at `54c024a4`, with the layer code present and set to 0 unless stated), RTGL1 `m01/wpn2-rtgl1` `8df9fb6`. Runtimes: TSE-Classic and TFE-Classic copies with original textures. Classic-VK reference: a private copy of the WPN Classic-VK runtime. Every run used the game watchdog (all ok) and the GPU lock, with 0 sockets. Captures are local.
+
+**Method (changed during round 1).**
+- The planned cross-run comparison (Classic-VK on/off pair against the tested pair) was invalidated. With the same timed input, RT and raster reach different poses, and the 1_2 torches flicker between runs.
+- The metric used instead takes several frames of **one paused pose**. The harness pauses the game (Pause key) at the pose. Common-control keys added to the runtime's control file, which also work while paused, then toggle the weapon (`hud_bShowWeapon`) and either the RT first-person layer (`srt_bViewmodelLayer`, RT) or world rendering (`gfx_bRenderWorld`, raster).
+- Reference silhouette: RT = layer frame vs weapon-off frame; raster = world-off frame with and without the weapon.
+- A reference pixel counts as occluded in the tested frame if it differs from the complete-weapon frame and is no closer to it than to the weapon-off frame.
+- O = occluded share of the reference silhouette; L = largest connected occluded region (pixels at 1600x900). Pass: O <= 0.5 % and L <= 50 px.
+- ROI: the weapon area without the bottom HUD bar and FPS counter, which change between frames.
+
+**Pose recipe.**
+- TSE 1_2: W 7 s, strafe right 2.5 s into the right wall (the WPN P4 pose). S2a additionally turns 30° towards the wall; S6 holds Fire.
+- TFE 02: the start room's right wall (strafe right 3 s), plus the same turn or Fire.
+
+| Scenario | Weapon | Config | O | L (px) | Result |
+|---|---|---|---|---|---|
+| TSE S1 side wall | shotgun | RT preview3 path (fit 0) | 0.00 % | 0 | pass |
+| TSE S1 side wall | shotgun | RT fit | 0.01 % | 9 | pass |
+| TSE S2a oblique 30° | shotgun | RT preview3 path | 0.00 % | 0 | pass |
+| TSE S2a oblique 30° | shotgun | RT fit | 0.02 % | 12 | pass |
+| TSE S2a oblique 30° | shotgun | RT depth scale 0.3 (diagnostic) | 0.01 % | 9 | pass |
+| TSE S2a oblique 30° | chainsaw | RT preview3 path | **33.4 %** | 42679 | **fail**: blade hidden by the wall |
+| TSE S2a oblique 30° | chainsaw | RT fit | 0.00 % | 0 | pass |
+| TSE S6 attack at the wall | chainsaw | RT preview3 path | **0.78 %** | 530 | **fail** |
+| TSE S6 attack at the wall | chainsaw | RT fit | 0.00 % | 0 | pass |
+| TSE S2a oblique 30° | rocket launcher | RT fit | 0.01 % | 9 | pass |
+| TSE S6 attack at the wall | rocket launcher | RT fit | 0.00 % | 0 | pass |
+| TSE S2a oblique 30° | minigun | RT fit | 0.01 % | 9 | pass |
+| TSE S6 attack at the wall | minigun | RT fit | 0.00 % | 0 | pass |
+| TSE S2a oblique 30°, 1720x720 (2.389) | shotgun | RT fit | 0.00 % | 0 | pass |
+| TSE S2a oblique 30° | chainsaw | SSTRE Vulkan | 0.00 % | 0 | pass |
+| TSE S2a oblique 30° | chainsaw | SSTRE OpenGL | 0.00 % | 0 | pass |
+| TFE S2a right wall, oblique 30° | single shotgun | RT preview3 path | 0.13 % | 68 | **fail** (L): barrel tip hidden |
+| TFE S2a right wall, oblique 30° | single shotgun | RT fit | 0.00 % | 0 | pass |
+| TFE S6 fire | laser | RT preview3 path / RT fit | 0.00 % / 0.00 % | 0 / 0 | pass, but uninformative: the pose did not end at the wall |
+
+Further findings:
+- **Layer alone** (reference frames of the RT runs): the hidden chainsaw blade becomes visible but renders black, lit and shadowed from behind the wall. This matches the trade-off in section 4.2. Fit and layer together were not scored (lead decision).
+- **Fit scale** (`srt_bViewmodelStats`, TSE, 16:9, safe radius 0.35 m): chainsaw in-view bound 2.08 m at scale 1, so u = 0.17. Shotgun bound 0.66 m, so u = 0.53. Framing is unchanged by the fit (paused-frame comparison fit 0 vs fit 1).
+- **Cost** (E3 benchmark tool, EXP-029 protocol: TSE demo 3, RT 2560x1440, PresentMon, 5 valid runs each, order fit 0 / fit 1 / fit 0):
+
+| Config | FPS | 1 % low | p99 frame time (ms) |
+|---|---|---|---|
+| fit 0 (first block) | 28.8 | 21.2 | 47.1 |
+| fit 1 | 29.6 | 23.1 | 43.3 |
+| fit 0 (repeat) | 29.6 | 23.0 | 43.4 |
+
+  fit 1 equals the repeat of fit 0. The difference to the first block is warm-up drift. The fit has no measurable cost. The level matches the preview3 cell of EXP-029 (about 29.5 FPS).
+- **Validation layer** (one smoke run, layer and fit on): 35 errors in mipmap-mode, acceleration-structure-build and swapchain categories. None is specific to the viewmodel; no same-session baseline was taken.
+
+Coverage: executed = the table above plus the smoke runs and the weapon-bound probe. Invalidated = round 1 v1/v2 cross-run comparisons (pose and torch flicker; ledger). Deferred = steps and ramps (S3/S4), close-up enemies (S5, not covered by the fit; see section 4.1), the TFE weapon cycle beyond two weapons, and the full matrix (Integration).
+
+### 6.1 Runtime reproduction plan (written before the runs; superseded by the method above)
 
 Rules: GPU lock (`gpu-lock.ps1 run -Owner WPN2 ...`), game watchdog in every run (the WPN harness `run-game.ps1` has it), network off, ledger check before each run and record after it, captures local only (`G:\sstre-tmp\wpn2\runs`).
 
@@ -172,8 +229,8 @@ Rules: GPU lock (`gpu-lock.ps1 run -Owner WPN2 ...`), game watchdog in every run
 
 | Entry | Change |
 |---|---|
-| RDF-011 | Status back to **open**. Framing part fixed (`69c40bcb`), clipping part not: RT has no first-person layer; the weapon stays within about 0.4 to 0.8 m of the eye and intersects nearer geometry at oblique angles, corners, steps and enemies ([SRC], untested). Owner issue #28 not accepted |
-| RDF-new | "RT first-person weapon intersects nearby world geometry and models". Campaign TFE+TSE, renderer RT, all weapons, kind engine (RT layer + RTGL1), severity S2, proposed correction §4.1 + §4.2, regression = §6 metric, owner WPN2 / POC-96 |
+| RDF-011 | Status: reopened for #28 (owner did not accept), now **fix-in-progress**. The framing part was fixed in preview3 (`69c40bcb`). The clipping part is confirmed [EXP]: TSE chainsaw at an oblique wall, 33 % of the silhouette hidden. Fixed by the viewmodel fit, `m01/wpn2` `c0f3db9c` + `db37bbff` + `54c024a4` (all measured cases <= 0.02 %, no measurable cost). Not covered: enemies or moving brushes closer than the safe radius |
+| RDF-new | "RT first-person weapon intersects nearby world geometry and models". Campaign TFE+TSE, renderer RT, kind engine. Severity S2. Correction: section 4.1 (fit, default on). Experimental option: section 4.2 (layer, default off). Regression test: the section 6 paused-pose metric. Owner WPN2 / POC-96 |
 
 ## 8. Coverage
 
@@ -182,5 +239,11 @@ Rules: GPU lock (`gpu-lock.ps1 run -Owner WPN2 ...`), game watchdog in every run
 | Build provenance preview2/preview3 (manifests, hashes, strings, launchers, scripts, persistent files, logs) | executed (read-only) |
 | Source review: raster call order, projection, depth range, Vulkan/OpenGL depth mapping, upstream comparison | executed |
 | Source review: SSRT first-person path, RTGL1 primary visibility, masks, rasterized first-person parts | executed |
-| Collision radius, weapon extents, k per weapon at the owner's aspect | [ASM]; measured in R1 |
-| Any runtime run | **deferred** (E3 quiet mode) |
+| Weapon extents and fit scale per weapon (TSE, 16:9) | executed (`srt_bViewmodelStats`) |
+| Player collision radius | not measured; safe radius 0.35 m kept, and no static-wall intersection remained in any measured case |
+| Runtime rounds 1 and 2 (section 6) | executed; cross-run variants invalidated |
+| S3/S4 (steps, ramps), S5 (enemies), Linux build | deferred |
+
+## 9. Preview4 integration (lead decision)
+
+Pick onto `m01/integration` in this order: `c0f3db9c`, `db37bbff`, `54c024a4`. They apply cleanly on `68e9385d` without the layer commit, and they change only `Engine/Raytracing/{RTModels.cpp,SSRT.cpp,SSRTGlobals.h}` in TFE and TSE. They need no RTGL1 change. Not for Preview4: `700c9b6f` and RTGL1 `8df9fb6` (layer, experimental). The README line "in RT the weapon has its own projection (no clipping into walls)" becomes "RT: the weapon is kept in front of nearby walls (viewmodel fit, `srt_iViewmodelFit`, 0 = preview3 behaviour)".
