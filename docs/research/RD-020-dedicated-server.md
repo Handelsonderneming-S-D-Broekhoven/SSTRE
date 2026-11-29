@@ -153,7 +153,7 @@ Conclusion for §6: **no SSTRE patch makes the server load RTGL1, a graphics dev
 |---|---|---|
 | I1 | No master-server registration or internet server list in SSTRE builds; LAN and direct-IP only. | POC-32: no outbound contact by default (EXP-001 incident). Rebuild with `-DSSTRE_MASTER_SERVER=ON` for the upstream behaviour. |
 | I2 | Mixed RT/raster sessions are allowed but the SSTRE client changes only presentation; any simulation-side difference found in F2(b) must be fixed, not accepted. | Multiplayer semantics are preserved by policy. |
-| I3 | Enhanced textures differ between machines by design; they are CRC-exempt. Geometry changes (M3) will **not** be, and will need an explicit "SSTRE geometry layer" negotiation or a server-side layer, decided later. | RD-013, CRC rule above. |
+| I3 | Enhanced textures differ between machines by design; they are CRC-exempt. Decided (D2, [owner decision 2026-11-29 16:36 CET](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/64#issuecomment-7258230894)): the original gameplay and collision geometry and the integrity checks are preserved, and enhanced visual geometry (M3) goes into a separate render-only asset layer, coordinated with M3 and the AssetCompiler. The CRC and security checks are never weakened for compatibility. | RD-013, CRC rule above. |
 | I4 | Splitscreen/local-multiplayer work (RD-012) and the UI changes do not alter the network layer. | scope |
 
 ## 10. Prioritized modernization plan
@@ -179,6 +179,8 @@ Top five by value/effort: DS-1, DS-2, DS-3, DS-4, DS-5.
 
 ## 11. Staged local validation matrix
 
+Owner decisions that bound this matrix ([owner decision 2026-11-29 16:36 CET](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/64#issuecomment-7258230894)): D1, the server targets Windows, Linux and Docker, with all original multiplayer modes where applicable (the maps and configs in V0-V13 are therefore run on all three, and per mode, as far as each applies). D3, compatibility with original clients is a goal as long as it does not materially impede modernization (V8). D4, loopback or isolated testing only (V10 and the isolation rules below); public test servers are a later phase and need separate authorization.
+
 Rules: [testing policy](../policies/testing-policy.md): cheapest test that answers a written question; check the run ledger first; record each run (stage `research` or `dev` until the Preview3 candidate); network isolated (loopback, a private container network with no published ports, or `--network none`); no public listener; game data mounted read-only from the local install (never in an image, never in published docs); GPU lock **not** needed for the server (no GPU), but the E3 quiet-mode rule applies to any timing run. Game watchdog (lead rule 1c) in every client harness.
 
 | Stage | Question | Method | Pass | Notes |
@@ -191,7 +193,7 @@ Rules: [testing policy](../policies/testing-policy.md): cheapest test that answe
 | V5 | Map change and rotation | 3-round `N_begin/N_end` config, force `NextMap()`, finish a level (`ded_tmTimeout` small) | next level loads, players kept, round counter wraps | Checks `RoundBegin` wrap and `ForceNextMap`. |
 | V6 | Disconnect and reconnect | drop client, rejoin same session; rejoin after round change | rejoin works; `ded_bRestartWhenEmpty` behaviour as documented | |
 | V7 | Mixed-API sync (F2b) | one RT client plus one raster client, coop, 5 min with weapon changes and flashlight | `ser_bReportSyncBad` count 0, no kick | Highest-value test for multiplayer semantics. |
-| V8 | Cross-version compatibility | SSTRE client to a pristine upstream Classic-VK server and the reverse; if available a Steam-original client | document connect, CRC and sync result per pair | Needs an upstream build (container). Original-binary pair only if the owner agrees (see Q3). |
+| V8 | Cross-version compatibility | SSTRE client to a pristine upstream Classic-VK server and the reverse; if available a Steam-original client | document connect, CRC and sync result per pair | Needs an upstream build (container). Original-binary pair: goal confirmed by the owner (D3, Q3), on an isolated network; significant trade-offs against modernization are documented and escalated. |
 | V9 | Stability and resources | 60 min soak, 4 then 16 simulated players (bot or recorded client), `ded_iMaxFPS` 100 and 30; sample CPU, RSS, handles, log size at 10 s | no growth trend, no crash, CPU and RSS recorded | Quiet mode: only after E3; this is a CPU measurement. |
 | V10 | Network isolation proof | `--network none` and an internal network with no published ports; capture `ss`/strace | 0 non-loopback connects, 0 DNS, no heartbeat | Repeats the EXP-017 R4 method on the current revision. |
 | V11 | Windows headless host | start `DedicatedServer.exe` without `vulkan-1.dll` and without `RayTracedGL1.dll`; check audio devices opened | starts, or the exact import failure recorded (F3, F4, F7) | In a throw-away VM or sandbox. |
@@ -209,13 +211,15 @@ Coverage statement for this track: **executed: none; reused: none (earlier runs 
 - Reproducibility: pin the base digest, record `dpkg -l`, build from a `git archive` of a named revision, compare output hashes across two builds (the EXP-001 S9 method).
 - Cost: image build is a download and a build, so it waits for the benchmark and for the usual docker authorisation (owner decision 2026-11-29: RD-015 `docker build` authorised with no internet exposure).
 
-## 13. Open questions for the owner
+## 13. Owner questions (decided)
 
-1. **Scope of "supported"**: should SSTRE promise a dedicated server in a release (and for which platforms: Linux container only, or Windows too), or keep it a documented, best-effort tool? This decides whether DS-12 (CI) and DS-7 (operability) are required.
-2. **Geometry and the CRC rule (I3)**: when M3 changes models or brushes, should multiplayer require identical data on both sides (server must also run the SSTRE geometry layer), or should geometry stay client-visual only?
-3. **Original-binary compatibility**: do you want SSTRE clients to be able to join servers running the original Steam builds (and vice versa)? It needs a test that uses the owned original binaries and an isolated network; it affects whether F2(b)-type differences are acceptable.
-4. **Upstream security reporting**: may EXT report H1 (and any fuzzing finding) privately to the upstream maintainers before it is published, and is a short embargo acceptable?
-5. **Public hosting**: SSTRE has no public server plan; confirm that this track stays loopback/isolated only and that a future public server (and the master-server question) is a separate decision.
+All five questions were answered on 2026-11-29 16:36 CET ([owner decision 2026-11-29 16:36 CET](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/64#issuecomment-7258230894)):
+
+1. **Scope of "supported"**: **decided (D1).** Windows, Linux and Docker, with all original multiplayer modes where applicable. DS-12 (CI) and DS-7 (operability) are therefore required.
+2. **Geometry and the CRC rule (I3)**: **decided (D2).** The original gameplay and collision geometry and the integrity checks are preserved. Enhanced visual geometry lives in a separate render-only asset layer, coordinated with M3 and the AssetCompiler. The CRC and security checks are never weakened for compatibility.
+3. **Original-binary compatibility**: **decided (D3).** Aim for compatibility with original clients as long as it does not materially impede modernization. Significant trade-offs are documented and escalated.
+4. **Upstream security reporting**: **decided by the owner; handled under a private coordinated-disclosure procedure.**
+5. **Public hosting**: **decided (D4).** Loopback or isolated testing is confirmed. Public test servers are a later phase and need separate authorization (including the master-server question).
 
 ## 14. Limits of this dossier
 
