@@ -1,6 +1,6 @@
 # EXP-027: RT underwater medium and SE1 fog (RDF-010, RDF-006)
 
-Status: engine fix implemented and built; visual validation pending (see Coverage). Track FOG, M0.1.
+Status: engine fix implemented and built; visual validation pending (see Coverage). Track FOG, M0.1. RDF-006 follow-up: Addendum C.
 
 ## Questions
 1. Can the RT underwater look be restored independently of the haze default (RDF-010)?
@@ -29,3 +29,45 @@ Recommendation: A, behind a cvar, default off, with a far-field brightness regre
 
 ## Performance
 Cost of the change: one content-type lookup per viewer sector per frame (negligible, CPU). Medium selection is unchanged at the RTGL1 level.
+
+## Follow-up: underwater extinction tuning (EXP-027b)
+Data-only tuning: `water_density_multiplier` (tuning table key, default 5), `srt_iUnderwaterMediumMode = 1`, enhanced textures, R1 harness, GPU lock owner FOG.
+
+| TSE `1_1` start, RT enh, mean luma | 5 (current) | 1.2 | 0.4 | 0.2 | RT before (mode 0) | Vulkan ref |
+|---|---|---|---|---|---|---|
+| luma | 3.4 | 16.3 | 27.6 | **31.4** | 54.8 | 31.7 |
+
+A density multiplier of 0.2 puts TSE `1_1` under water at the Vulkan reference brightness (the earlier RT frame was brighter than raster because it showed sky through vacuum).
+
+TFE `09` (marker 5, under water): RT luma 6.3 with and without the medium change (mode 1, density 0.2), Vulkan 29.9. The frame is black for an unrelated reason (dark sewer lighting, RDF-001); the medium setting does not change it, so it cannot confirm the tuning.
+
+Decision: the TFE scene is not closer to Vulkan, so the default of `srt_iUnderwaterMediumMode` stays 0. Best value found: mode 1 with `water_density_multiplier = 0.2` for TSE. Re-check TFE `09` after the lighting fixes (RDF-001) and then flip the default in one commit with the density entry in the TSE `[defaults]` tuning.
+Not run: other underwater levels; FPS (the medium type is unchanged at RTGL1 level).
+
+## Addendum C (track FOGA): RT distance fog, design option A (RDF-006)
+
+Status: implemented behind a cvar, default off; parity with SE1 raster not reached. Not pushed.
+
+### Change
+- RTGL1 branch `m01/foga-rtgl1` (from FXP `243b8ee`): `ae157d8` adds `RgDrawFrameInfo::pFogParams` (`RgDrawFrameFogParams`, null = no fog, previous behaviour) with up to two `RgFogLayer`s: linear colour reached at full fog, max opacity, linear/exp/exp2 of `density * distance`, distance start/end (clamped), view depth or radial distance, optional height layer (bottom/top along an up vector, constant/linear/exponential graduation averaged between camera and surface height, as the SE1 fog LUT). Applied in `CmComposition` on the exposed linear colour before tonemapping; the fog colour goes through the inverse tonemap operator, so a fully fogged pixel shows the given colour independent of exposure (no extinction-style darkening). Screen emission is attenuated, sky is not fogged. Rasterized geometry drawn into the final image with the default view-projection is fogged per fragment by the same function (new `RsRasterizerFog.frag`, shared `Fog.h`): opaque/alpha blend mixes towards the fog colour, additive fades out, multiplicative fades to white; swapchain (HUD), sky and lens flares are unchanged. No pipeline reorder; the rasterizer layout gets the global uniform as set 1. `df67d6b` fixes the copyright notice of FXP's `CmRasterGamma.comp`.
+- Engine branch `m01/foga` (from `m01/fxp`): `b242cec8` `srt_iLegacyFogMode` (0 = off, default; 1 = fog and haze) passes the fog and haze of the first zoning sector that contains the camera (as `CRenderer::SetupFogAndHaze`) in raster order: fog (colour/alpha, attenuation, density, far, layer H1..H2 along the fog direction, graduation) then haze (colour/alpha, attenuation, density, near/far). `d46b5343` diagnostics: `srt_bLegacyFogLog`, `srt_fLegacyFogDebugScale` (default off). TFE and TSE identical, both build.
+
+### Results ([EXP], research stage, vk-enh / rt-enh reused where available)
+| Checkpoint | Camera sector (log) | Result |
+|---|---|---|
+| TSE 1_1 m0 (under water) | no fog/haze after spawn | mode 0 = rt-enh (luma 55.1 vs 54.8): null path unchanged. Mode 1 no change. The raster underwater tint is not SE1 haze |
+| TSE 1_1 m1 (outdoor) | haze, exp2, near 150, far 500 | no visible haze in raster or RT (view shorter than near); no darkening |
+| TSE 1_1 m5 (temple hall) | fog layer, exp, constant, camera 0.65 above the layer top | RT mode 1 shows dense ground fog; Classic-VK and vk-enh show none (vk-enh vs `gfx_bRenderFog=0`: mean difference 2.7 levels). **Worse than without** |
+| TSE 3_3 m5, TFE 10 m6 | no fog/haze | no change; the raster haze there belongs to other sectors |
+| TSE demo 1 (1_2) | haze layer active all demo | no visible change, no darkening |
+
+Root cause of the mismatch [SRC]: SE1 raster fogs only polygons of fogged sectors (`SPOF_RENDERFOG`), limited to the LUT height range (`InFog`), and hazes polygons of hazed sectors when the camera is in haze or the haze is `HPF_VISIBLEFROMOUTSIDE`. A single camera-sector parameter set applied to every pixel cannot reproduce that: it fogs geometry raster leaves clear (1_1 m5) and misses fog/haze seen from outside (TFE 10 m6). Default therefore stays 0. The "darkness beyond 20 m" of preview2 does not return in any run.
+
+Cost: TSE demo 1 RT profile, one run per side, 1600x900: 96.3 FPS (mode 0) vs 94.2 FPS (mode 1, one layer), about +0.2 ms. Scaled by pixel count to 1440p about 0.4-0.6 ms [ASM], above the 0.3 ms target; not repeated. Cheap follow-up: the inverse tonemap of the fog colour is per frame constant and can move to the CPU.
+
+### Options for the lead
+1. Per-sector fog in RTGL1: a table sector index -> fog layer set, selected per pixel with the existing `SectorIndex` framebuffer (primary hit) and per fragment for rasterized geometry; the engine passes each visible sector's fog/haze (with the SE1 visibility rules). Same pass, no reorder; estimate about 1-1.5 pd plus validation.
+2. Keep option A as is (generic RTGL1 fog, engine default off) and use it only with hand-checked declarative per-world data. Not recommended (per-level data).
+
+### Coverage
+Executed: TSE 1_1 m0/m1/m5, 3_3 m5, 2_1 m1, TFE 10 m6 (fix modes 0/1, cvk once at 1_1 m5, vk-enh nofog once); TSE demo 1 profile A/B. Reused: vk-enh/rt-enh at 1_1 m0, 3_3 m5. Invalidated: 1_1 m2 (menu open by `-Esc`). Inconclusive: 2_1 m1 (RT renders black in rt-enh as well, pre-existing; to R1). Not run: OpenGL/Vulkan (RT-only change), original textures, TFE water/fog levels beyond 10 m6.
