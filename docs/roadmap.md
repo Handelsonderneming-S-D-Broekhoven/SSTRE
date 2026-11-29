@@ -45,7 +45,7 @@ Definitions used below:
 |---|---|
 | **Entry** | POC-75..87 and POC-89..91 each done, or deferred by the lead to Preview4 or M1 with the reason recorded in the backlog; engine, RTGL1 and asset-pipeline changes merged on the integration branches after green CI; the POC-90 harness runs the full checkpoint list unattended for the 7 configurations + corrected RT |
 | **Contents** | integrated TFE and TSE RT; all preview2 functionality; fully upscaled showcase assets for Hatshepsut, Palenque and In the Last Episode; universal legacy lighting reconstruction; corrected translucent light volumes; corrected lightning and atmospheric effects; improved particle rendering and particle assets; further defect fixes; enhanced menu textures and responsive menu scaling (or Preview4), with the **original bitmap fonts** (MSDF fonts follow from the parallel POC-88 track, [issue #21](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/21)); updated graphics profiles; reproducible runtime packaging (binary manifest, kept locally); updated technical documentation; comparison screenshots and benchmark results kept under the publication gates |
-| **Exit** | P3-1..P3-13 below pass; UI-1..UI-6 pass, or Preview4 is opened (POC-93); the build is assembled locally, its docs and the EXP reports are merged after green CI |
+| **Exit** | P3-1..P3-13 below pass; UI-1..UI-6 pass or are carried into the required Preview4 (POC-93); the build is assembled locally, its docs and the EXP reports are merged after green CI |
 
 | # | Directive criterion | Measurable form |
 |---|---|---|
