@@ -6,11 +6,11 @@
 | Stage | M0.1, **release** stage of the staged-testing policy (owner issue #26): the full matrix runs here |
 | Work package | POC-92 Preview3 assembly, packaging, docs, acceptance |
 | Register | RDF-001, 002, 003, 005, 010, 011, 014, 015, 019, new RDF-022 (status updates in [rendering-defects.md](../rendering-defects.md)) |
-| Engine branch | SSTRE-Engine `m01/integration` @ `84fa4d1d` (tree `a1bfa43d`) from `sprint2/integration` @ `7eeed884` (local, not pushed); the release-stage matrix ran at `f68cca28` (before FOGA), see §5.7 |
+| Engine branch | SSTRE-Engine `m01/integration` @ `68e9385d` (tree `4d8af506`) from `sprint2/integration` @ `7eeed884` (local, not pushed); the RT acceptance was re-run at `68e9385d` (§5.8); raster results are reused from `f68cca28` (raster code unchanged) |
 | RTGL1 | fork `m01/foga-rtgl1` @ `ae157d8` (= FXP `243b8ee` + copyright fix `df67d6b` + FOGA distance fog `ae157d8`), rebuilt by INT (local branch `m01/int-rtgl1`) |
-| Patch series | SSTRE-Engine `feature/m01-series` @ `481f55b4` (from `feature/integrated-series` @ `2ef1cfec`): classic-vk 62 patches, rtgl1 10 patches; local |
+| Patch series | SSTRE-Engine `feature/m01-series` @ `dc98613b` (from `feature/integrated-series` @ `2ef1cfec`): classic-vk 64 patches, rtgl1 10 patches; local |
 | Date | 2026-11-28 |
-| Status | partial: the candidate is built, assembled and passes the runtime, regression and packaging checks; P3-2 fails, P3-3/P3-4/P3-10/P3-11 are only partly covered, P3-12 is E3's (open); see §6 |
+| Status | partial: the final candidate `68e9385d` is built, assembled and passes the runtime, regression and packaging checks; P3-2 partial (owner decision #56), P3-3/P3-4/P3-10/P3-11 partly covered, P3-12 is E3's (open); see §6 |
 
 ## 1. Summary
 
@@ -19,7 +19,7 @@
 - **Builds:** Windows Release x64 TFE and TSE exit 0, Linux clean container build rc 0 (20 binaries), RTGL1 rebuilt from `243b8ee` with byte-identical SPIR-V. A local `release-bin` with `manifest.json` and the build `G:\SSTRE-Builds\0.1.0-preview3` (local only, ADR-0006) are assembled.
 - **RDF-019 packaging check:** the assembly rebuilds `OverridenTextures` from scratch and refuses any file that the slice package manifests did not produce. The negative test with the EXP-009 test file is refused.
 - **Release-stage runs:** 12/12 launchers reach the menu; RT showcase starts pass with 0 RTGL1 errors; corrected RT fixes the black interiors (RDF-001) and the white light boxes (RDF-002), lightning is blended (RDF-003), the weapon framing matches raster (RDF-011), the chainsaw renders (RDF-005, RDF-015). Validation-layer error counts equal preview2's (RT 26/51, Vulkan 6 vs 8). All runs: watchdog ok, 0 sockets.
-- **Main defect found:** under auto exposure, corrected RT is **2–4× brighter than raster** in intentionally dark interiors (TFE `03_TombOfRamses` stair 99.2 vs 27.0, TSE `3_1` cave 97.5 vs 45.8). **P3-2 fails.** Lit interiors pass P3-1. Cause, per EXP-020: the RTGL1 exposure policy (auto exposure targets mid-grey, floor -4), not the lights. Proposed as a new register entry (§7).
+- **Exposure:** with free auto exposure (mode 0) corrected RT was **2–4× brighter than raster** in intentionally dark interiors (cause: RTGL1 exposure policy, EXP-020). The final candidate uses LIGHT3's clamped exposure (`srt_iExposureMode` 2, lead decision): the mean luminance error against raster falls from 1.28 to 0.43; the TSE `3_1` cave passes P3-2 (1.17×), the TFE `03` tomb stays above the 2× threshold (2.22×). **P3-2 is partial, pending the owner decision (issue #56).**
 - **FOG A/B (lead request):** mode 1 with `water_density_multiplier` 0.2 brings TSE `1_1` closer to Vulkan but moves TFE `09_Sewers` further away. The default stays 0 and no data commit is made (§5.5).
 
 ## 2. Merged commits
@@ -54,6 +54,8 @@ Patch numbers refer to the exported series (0001–0036 = preview2, unchanged).
 | 0060 | `f68cca28` | `c5390ebf` (FOG) | rt(media): keep srt_iUnderwaterMediumMode default 0 until underwater extinction is tuned |
 | 0061 | `5c7017d6` | `b242cec8` (FOGA) | rt(fog): srt_iLegacyFogMode maps SE1 fog/haze to RTGL1 distance fog (TFE+TSE) |
 | 0062 | `84fa4d1d` | `d46b5343` (FOGA) | rt(fog): diagnostics for srt_iLegacyFogMode (TFE+TSE) |
+| 0063 | `b17b12e2` | `a20c0764` (LIGHT3) | rt(exposure): srt_iExposureMode (0 auto, 1 fixed, 2 clamped auto) around srt_fExposureFixed; default 0 |
+| 0064 | `68e9385d` | – (INT, lead decision) | rt(exposure): srt_iExposureMode defaults to 2 (clamped auto), fixed -1, clamp 1 |
 
 Every integrated commit keeps its original message and gets a `(from m01/<track> <sha>)` line before the trailers. TSE tuning-file rule (VS-E): `comm -23` of the `.tex` lines TSE vs TFE is empty (57/57).
 
@@ -71,11 +73,11 @@ Every integrated commit keeps its original message and gets a `(from m01/<track>
 
 | Item | Value |
 |---|---|
-| Engine | `m01/integration` @ `84fa4d1d` (tree `a1bfa43d`), base `7eeed884`; earlier candidate `f68cca28` (tree `a3ca0daa`) |
-| Windows | VS 2022, MSVC 14.35.32215 (v143), Windows SDK 10.0.22000.0, MSBuild Release\|x64, `/p:UseOfMfc=false`, Vulkan SDK 1.4.363.0, trusted WinFlexBison 2.5.25; at `84fa4d1d` from a clean LF checkout: TFE 106 s, TSE 101 s, exit 0 |
-| Linux | Docker `ubuntu:22.04@sha256:b000e69a…`, gcc 11.4, CMake Release (`SE1_RAYTRACING=0`); rc 0, 160 s, 20 files (at `84fa4d1d`) |
+| Engine | `m01/integration` @ `68e9385d` (tree `4d8af506`), base `7eeed884`; earlier candidates `f68cca28` (tree `a3ca0daa`), `84fa4d1d` (tree `a1bfa43d`) |
+| Windows | VS 2022, MSVC 14.35.32215 (v143), Windows SDK 10.0.22000.0, MSBuild Release\|x64, `/p:UseOfMfc=false`, Vulkan SDK 1.4.363.0, trusted WinFlexBison 2.5.25; clean build (`git clean -fdx`, LF checkout) at `68e9385d`: TFE 137 s, TSE 78 s, exit 0 |
+| Linux | Docker `ubuntu:22.04@sha256:b000e69a…`, gcc 11.4, CMake Release (`SE1_RAYTRACING=0`); rc 0, 126 s, 20 files (at `68e9385d`) |
 | RTGL1 | `m01/foga-rtgl1` @ `ae157d8` (on `df67d6b`, `243b8ee`, from `sprint2/rtgl1-sstre` `0eb4c4a`, upstream v1.1.0), RelWithDebInfo, Ninja, DLSS off, CMake 4.4.4, MSVC 14.35.32215, glslc (shaderc v2026.4); 47 SPIR-V files byte-identical to FOGA's package (at `243b8ee`: 46, identical to FXP's). The lead named `df67d6b`; the fog API the engine needs is in its child `ae157d8`, the tip of `m01/foga-rtgl1` |
-| release-bin | 146 files + `manifest.json` (local), engine `84fa4d1d` |
+| release-bin | 146 files + `manifest.json` (local), engine `68e9385d` |
 | Assets | slice-v1 overlaid with A3's slice-v2 candidate (same file set; 14 changed effect entries). KTX2 validation of the 14 changed overrides passed, all checksums verified; the slice-v2 textures loaded in the showcase runs without texture errors |
 | Build hygiene | no logs, saves, profiles or persistent settings in the build (checked by the assembly script); tests clean up after themselves |
 
@@ -159,6 +161,28 @@ Lead scope: one rebuild (build-all, release-bin, assembly), then only the fog ch
 
 Coverage: executed (ledger `INT` auto entries of 2026-11-29 00:1x); the rest of §5 is reused from `f68cca28`, because FOGA's code path is off at mode 0 [SRC] and the raster paths are unchanged.
 
+### 5.8 Final candidate `68e9385d` (clamped exposure, `srt_iExposureMode` 2), full RT acceptance rerun
+
+LIGHT3's exposure modes plus the lead's defaults (mode 2, fixed -1, clamp 1; EXP-020c, issue #55). Clean rebuild, new release-bin and assembly. Raster results of §5.4 are reused (raster code unchanged since `f68cca28`).
+
+| Checkpoint | Class | Vulkan (p2) | RT mode 0 (`f68cca28`) | **RT mode 2** | Ratio to raster | Verdict |
+|---|---|---|---|---|---|---|
+| `tse-corr-2_1m3` | lit interior | 34.3 / 0.06 | 108.3 / 0.02 | **61.6 / 0.06** | 1.80× | P3-1 pass |
+| `tse-vol-2_4m1` | lit hall, light shafts | 44.7 / 0.24 | 143.1 / 0.01 | **91.9 / 0.02** | 2.06× | P3-1 pass |
+| `tfe-room-04m6` | lit interior | 69.7 / 0.02 | 120.3 / 0.00 | **72.2 / 0.02** | 1.04× | P3-1 pass |
+| `tfe-water-09m5` | sewer under water | 29.9 / 0.14 | 58.9 / 0.18 | **32.4 / 0.29** | 1.08× | P3-1 **borderline fail**: near-black 29 % > 25 % |
+| `tfe-corr-03m8` | intentionally dark | 27.0 / 0.23 | 99.2 / 0.09 | **59.9 / 0.20** | 2.22× | P3-2 **fail** (> 2×) |
+| `tse-cave-3_1m20` | intentionally dark | 45.8 / 0.18 | 97.5 / 0.01 | **53.4 / 0.06** | 1.17× | P3-2 pass |
+| `tse-out-1_3m10` | bright outdoor | 111.0 / 0.00 | 132.2 / 0.01 | **111.9 / 0.03** | 1.01× | P3-7 pass; RDF-013 much improved |
+| `tfe-out-06m2` | outdoor, weapon | 110.6 / 0.00 | 154.1 / 0.00 | **124.8 / 0.00** | 1.13× | RDF-011/019 as before |
+| `tse-sky-1_1m0` | under water | 31.7 / 0.11 | 66.4 / 0.02 | **44.9 / 0.12** | 1.42× | RDF-010 open |
+| `tfe-fog-10m6` | sunlit long view | 123.2 / 0.00 | 142.3 (`84fa4d1d`) | **115.3 / 0.01** | 0.94× | no fog (RDF-006) |
+| `tse-haze-3_3m5` | haze corridor | 85.6 / 0.00 | 94.1 (`84fa4d1d`) | **66.0 / 0.12** | 0.77× | no haze (RDF-006); RDF-021 |
+
+Mode 2 lowers every RT checkpoint towards raster; the mean relative luminance error against raster drops from 1.28 (mode 0) to 0.43 over the nine §5.2 checkpoints. 0 RTGL1 errors, watchdog ok in all 11 runs.
+
+Second hold at `68e9385d`: 4/4 RT launchers to the menu; TSE `1_1`, `1_2` active play (god mode, movement, fire) and TFE `01_Hatshepsut` active play after the intro (ESC at 200 s closes NETRICSA; FPS seen 129); RT validation layer 26 / 51 errors (= preview2); 1_0 lightning (gamma on/off) and the chainsaw runs repeated; 0 RTGL1 errors, watchdog ok in all runs (ledger INT 2026-11-29 01:xx, logs `holdG1.out`, `holdG2.out`).
+
 ### 5.6 Coverage
 
 | Run set | Status | Ledger |
@@ -177,17 +201,17 @@ Coverage: executed (ledger `INT` auto entries of 2026-11-29 00:1x); the rest of 
 
 | # | Verdict | Evidence / coverage |
 |---|---|---|
-| P3-1 | **pass** on 4 lit interiors (2 per campaign) | §5.2; RDF-001 verified |
-| P3-2 | **fail** at `84fa4d1d` | `tfe-corr-03m8` 3.7×, `tse-cave-3_1m20` 2.1× raster; exposure policy (EXP-020 open item 4). Lead: assigned to LIGHT3 (`srt_iExposureMode`, `m01/light3`); final rebuild and full RT rerun after it |
-| P3-3 | partial | 0 added light entries, cave override removed; 3 non-showcase levels per campaign checked for P3-1, but P3-2 fails on them |
+| P3-1 | **pass** on 3 of 4 lit interiors at `68e9385d`; `tfe-water-09m5` borderline (luminance 1.08× raster, but 29 % near-black > 25 %) | §5.8 (mode 2); at mode 0 all 4 passed (§5.2); RDF-001 verified |
+| P3-2 | **partial**, pending the owner decision (issue #56) | mode 2: `tse-cave-3_1m20` 1.17× raster (pass), `tfe-corr-03m8` 2.22× (above the 2× threshold); mode 0 was 2.1× / 3.7×. The lead's side-by-side review is open |
+| P3-3 | partial | 0 added light entries, cave override removed; 3 non-showcase levels per campaign checked for P3-1 (mode 2: pass except the `09` near-black fraction); P3-2 partial as above |
 | P3-4 | partial | white boxes gone on `tse-vol-2_4m1` (plus FXT's 1_1/1_2 checks, EXP-021); the full light-volume set and the lead's review are open |
 | P3-5 | **pass** (lead review of the 1_0 storm sheet, 2026-11-28) | §5.3; RDF-003 verified; the other 7 configurations were reviewed by FXT (EXP-021) |
 | P3-6 | reused | A3 EXP-023: the 13 effect textures of slice-v2 were re-processed with the alpha-safe effect recipe (no fallback); slice-v2 is in the build, KTX2-validated and loaded without errors |
 | P3-7 | partial pass | outdoor foliage within 3 % of preview2 RT; underwater stays as preview2 (RDF-010); glass/fog checkpoints not in the set |
 | P3-8 | partial | 0 new blocking particle defects in the runs; emitted-count comparison reused from EXP-022 (census), not re-run |
 | P3-9 | **pass** | 12/12 menus; 4/4 demos to the end; 16/16 raster checkpoint cells within 0.1 luminance of preview2; 0 new validation errors; §5.1, §5.4 |
-| P3-10 | partial | showcase levels load and run in RT without crash, hang or watchdog kill, 0 RTGL1 errors; 10-min play and the Vulkan/OpenGL play cells deferred |
-| P3-11 | partial | P3-1 and P3-7 pass on the non-showcase checkpoints; P3-2 fails; P3-4/P3-8 as above |
+| P3-10 | partial | showcase levels load and run in RT without crash, hang or watchdog kill, 0 RTGL1 errors; active play on TFE 01, TSE 1_1 and 1_2 in RT at `68e9385d` (1_0 is a cutscene level); 10-min play and the Vulkan/OpenGL play cells deferred |
+| P3-11 | partial | P3-1 and P3-7 pass on the non-showcase checkpoints (except `09` near-black, above); P3-2 partial; P3-4/P3-8 as above |
 | P3-12 | open (E3, POC-91) | – |
 | P3-13 | pass (local) | GATE-05 script on the engine branch vs `7eeed884` and on this report: ok; `validate_repo.py` 0 errors; no binaries, game data or screenshots published; nothing pushed |
 
@@ -195,7 +219,7 @@ UI-1..UI-6: not re-run here (UI1 EXP-024 covers them at `9cafcd29`, which is int
 
 ## 7. Remaining defects and proposals
 
-- **Proposed new entry (for R1/lead):** "RT auto exposure lifts intentionally dark interiors 2–4× above raster" (S2, LIGHT, POC-76/79, blocks P3-2). Checkpoints `tfe-corr-03m8`, `tse-cave-3_1m20`; also flattens the `2_4` light shafts. Candidate fix: exposure policy (EXP-020 open item 4), for example a lower adaptation target or raster-referenced exposure.
+- **Exposure (P3-2):** clamped exposure (LIGHT3, mode 2) is the Preview3 default; the TFE `03` tomb stair remains 2.22× raster and the `2_4` shafts 2.06×. Owner decision pending (issue #56).
 - RDF-010 underwater: default 0; per-campaign density needed (§5.5).
 - RDF-016: the world-FOV/HUD Hor+ rule is not applied (open, UI1/WPN).
 - RDF-006 (RT fog/haze): FOGA's distance fog is integrated behind `srt_iLegacyFogMode` (default 0); per-sector parity deferred after Preview3.
