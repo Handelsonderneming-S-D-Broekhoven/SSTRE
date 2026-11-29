@@ -200,6 +200,8 @@ Fidelity is how much of the Deck's behaviour the option reproduces. False-confid
 
 ## 6. What only real hardware can validate
 
+**AMD RDNA2 Linux test hardware (owner decision 2026-11-29, [issue #58 comment 7256356526](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/58#issuecomment-7256356526)).** Not available now; the owner intends to allocate hardware from trading inventory soon. Physical AMD validation is deferred until availability is confirmed. It does not block current work, and no document may claim AMD validation before it has run on real hardware.
+
 1. Performance of raster and RT on RDNA2 gfx1033: frame time, 1 % lows, frame pacing at 30/40/60 (and 45/90 on OLED), FSR1 in gamescope versus in the engine.
 2. RADV/ACO *execution* correctness on gfx1033: rendering artefacts, GPU hangs, device loss, RT results.
 3. Power, TDP behaviour (4–15 W), thermals, clock behaviour, battery life.
@@ -226,6 +228,8 @@ Then: the Steam Input baseline (POC-71), the suspend proxy (POC-70), Steam Runti
 Planned [EXP]: an Arch Linux container (closest to SteamOS's base) with `mesa`, `vulkan-radeon`, `vulkan-swrast`, `vulkan-tools`, `glslang` and `gamescope`. The image is built with network access and contains no game data. It then runs with `--network none` and does four things: `RADV_FORCE_FAMILY=vangogh vulkaninfo` (and `--json`); a 100-line C harness that creates a device and compiles one plain compute pipeline and one `GL_EXT_ray_query` compute pipeline on the RADV null device and on lavapipe; and a 60-second `gamescope --backend headless -W 1280 -H 800 -r 30 -F fsr` attempt on lavapipe.
 
 The `wait-quiet` plus `docker build` step was **refused by the session's permission policy** (automated classifier), so nothing was built or run. The context (Dockerfile, harness, shaders, run script) is kept locally under the DECK-EMU scratch area on G: for POC-64/65; it is not committed. **No [EXP] result about Mesa behaviour exists in this dossier.** The only [EXP] item is the read-only host inspection E1.
+
+**Owner decision 2026-11-29 ([issue #58 comment 7256356526](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/58#issuecomment-7256356526)).** `docker build` is now authorized provided nothing is exposed to the internet. Normal outbound dependency retrieval is allowed. Not allowed: published services, public host ports, tunnels, firewall or router changes, host networking used to expose services. Prefer no published ports; if local access is essential, bind loopback only and verify isolation. Existing containers must not be disrupted. The permission refusal described above is therefore superseded; the proof can run under these conditions (and the quiet-mode rules of the backlog), and the container run itself stays `--network none`.
 
 ## 9. Assumptions and unknowns
 
