@@ -7,7 +7,7 @@
 | Work packages | POC-94 survey protocol; input to POC-54, POC-55, POC-56 (a, b) and POC-103 |
 | Owner issues | #22 (geometry before PBR), #35 (animation interpolation) |
 | Dossier | addendum to [RD-013](../research/RD-013-geometry-enhancement.md) §1.1, §7, §7.1 |
-| Status | **Draft.** Nothing was built, run or captured. Source read in the SSTRE-Engine integration worktree, HEAD `68e9385d`; RD-013 G1 cites Serious-Engine-RT `0e7f223` |
+| Status | **Draft.** Owner questions Q1-Q9 are decided ([owner decision 2026-11-29 16:36 CET](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/22#issuecomment-7258231679)), see §4.2. Nothing was built, run or captured. Source read in the SSTRE-Engine integration worktree, HEAD `68e9385d`; RD-013 G1 cites Serious-Engine-RT `0e7f223` |
 | Date | 2026-11-29 |
 
 Evidence labels as in the [README](./README.md). The number EXP-030 is provisional (EXP-029 is taken); the lead may renumber.
@@ -39,7 +39,7 @@ Rules, in order:
 1. **Surface-type coverage** per campaign: at least 2 outdoor scenes with natural ground or rock, 2 interiors with curved architecture, 2 scenes with close enemies, 1 with props and pickups, 1 with the first-person weapon.
 2. **Level coverage**: no level more than twice; one scene each from an early, middle and late level. Starting pool by level name: First Encounter: Tomb of Ramses, Valley of the Kings, Oasis, Sewers, Metropolis, Karnak, Great Pyramid; Second Encounter: Palenque, Teotihuacan, Ziggurrat, Persepolis, Tower of Babylon, Gothic Castle, Land of the Damned, Corridor of Death.
 3. **Gameplay-typical camera**: player height, forward view, as reached by the deterministic marker checkpoints. Reject scenes that differ only by lighting.
-4. **Enemy scenes**: marker checkpoints are frozen and may show no enemy [ASM]. Use a demo where an enemy fills at least 10 % of the view; otherwise record the gap (question Q3).
+4. **Enemy scenes**: marker checkpoints are frozen and may show no enemy [ASM]. Use a demo where an enemy fills at least 10 % of the view; otherwise record the gap. Q3 is decided (G3): new short demos or scripted encounters are authorized, outside benchmark exclusivity.
 5. The final list is kept locally with notes; the public report has level names and class counts only (GATE-05).
 
 ### 1.3 Capture method (existing harnesses; CPU-only analysis first)
@@ -63,7 +63,7 @@ Rules, in order:
 
 Original textures (`-orig`) are used on purpose, since enhanced textures would hide or add detail. One shot time per scene suffices (checkpoints are frozen). `-Reuse` copies existing passes instead of rerunning. The harness records every run in the ledger. All captures stay local; no screenshot is published.
 
-**Step C, enemy and weapon views** (if Q3 is answered yes): `-Demo <dem> -FreezeAt <t>` at moments where the enemy fills at least 10 % of the view; never combine `-Demo` with `-Esc` (harness rule).
+**Step C, enemy and weapon views** (Q3 decided yes, G3): `-Demo <dem> -FreezeAt <t>` at moments where the enemy fills at least 10 % of the view; never combine `-Demo` with `-Esc` (harness rule).
 
 ### 1.4 Scoring rubric
 
@@ -186,17 +186,23 @@ Brushes: `SceneBrushes.cpp:110-140` (static or static-movable). Models: `Raytrac
 | R11 | Movable brush entities use static-movable geometry and the `onlyTexCoords` passes | low-medium | exclude from refinement in the first version; smooth only within a part |
 | R12 | Terrain is not in the brush RT path (RD-013 G5) | low | record as out of scope if found |
 
-### 4.2 Open questions for the owner
+### 4.2 Owner questions and decisions
 
-1. **Default**: should smoothing (POC-54/55) be on by default in RT once validated, or an opt-in quality setting (RD-013 §8 says explicit settings)?
-2. **Raster renderers**: M3 targets RT, the only path with shading normals. Is a raster limitation with the original mesh as fallback acceptable, or must Vulkan/OpenGL also get refined meshes (new raster mesh path, lightmap impact, RD-013 U2)?
-3. **Enemy scenes**: may the survey use new short demos or scripted encounters (GPU time, outside benchmarks), or only existing captures?
-4. **Curved architecture**: refine only natural ground and rock (RD-013 §5 row 3) or also columns, arches and domes, where faceting is often intentional?
-5. **Subdivision budget**: what triangle, memory and BLAS cost counts as proportionate against the M1 baseline (feeds POC-53 thresholds)?
-6. **Delivery form of refined models**: is a locally generated derived replacement model acceptable, given that derived assets cannot be distributed (ADR-0002)?
-7. **#35 expectations**: judged by feel or by a measured criterion; are first-person weapons (POC-96/97) in the first prototype?
-8. **LOD shading**: accept slightly different shading between model mips, or require identical normals across mips?
-9. **Numbering and home**: this draft is EXP-030; should the survey results go in this document or a new EXP at run time?
+All nine questions were decided on 2026-11-29 16:36 CET ([owner decision 2026-11-29 16:36 CET](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/22#issuecomment-7258231679)); Q9 is a lead decision.
+
+| Q | Question | Decision |
+|---|---|---|
+| Q1 | Default for smoothing (POC-54/55) | **G1:** validated normal smoothing is **on by default**, with an explicit user toggle that restores the original rendering. |
+| Q2 | Raster renderers | **G2:** RT first; raster later where feasible, with the original mesh as fallback. |
+| Q3 | Enemy scenes: new short demos or scripted encounters | **G3:** authorized, outside benchmark exclusivity. |
+| Q4 | Curved architecture | **G4:** refine both natural geometry and curved architecture, preserving intentionally sharp edges and the authored character. |
+| Q5 | Subdivision budget | **G5:** a dynamic, proportionate triangle, VRAM and BLAS budget derived from M1 evidence. The costs are measured and the original-mesh fallback is kept (risk R2). |
+| Q6 | Delivery form of refined models | **G6:** locally generated derived replacement models via the AssetCompiler are approved; proprietary derived assets are never distributed (ADR-0002). |
+| Q7 | #35 expectations | **G7:** animation interpolation is evaluated with both perceptual and measured criteria, first-person weapons first. Gameplay timing, collision and networking are preserved. |
+| Q8 | LOD shading | **G8:** minor shading differences across LODs are acceptable, but there must be no visible popping. |
+| Q9 | Numbering and home of survey results | **Lead decision:** the survey results go in this document (EXP-030). |
+
+Coordination note (dedicated server, [issue #64](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/64), RD-020 D2): render-only geometry must not change server-side collision or the CRC and integrity checks. Refined meshes live in a separate render-only asset layer.
 
 ## 5. Readiness and later GPU needs
 
