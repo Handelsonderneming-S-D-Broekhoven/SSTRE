@@ -1,6 +1,6 @@
 # ADR-0010: M1 performance target, measurement policy and investigation order
 
-- **Status:** proposed (draft by track M1PREP, 2026-11-29; M1 has not started, it waits for Preview3 acceptance)
+- **Status:** proposed (draft by track M1PREP, 2026-11-29; M1 has not started, it waits for Preview3 acceptance). Parameters P1–P5 below are **owner-approved** ([owner decision 2026-11-29 16:36 CET](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/pull/65#issuecomment-7258230448)); the ADR itself stays Proposed until M1 starts
 - **Date:** 2026-11-29
 - **Deciders:** project owner (target, "High" profile, stop-rule escalation), lead (measurement protocol, investigation order)
 - **Evidence:** owner directive of 2026-11-28 (post-demonstration priorities) and its owner answers 1–4 of 2026-11-28; [roadmap](../roadmap.md) row M1; [backlog](../backlog.md#stage-m1--ray-tracing-and-engine-performance-directive-phase-1) POC-33..46 and POC-99..102; [RD-014](../research/RD-014-rt-performance.md), including the static source review in §13; [RD-014 annex A, harness v2 specification](../research/RD-014-annex-a-benchmark-harness-v2.md); [RD-008](../research/RD-008-testing-release.md) §8.4; [testing policy](../policies/testing-policy.md)
@@ -36,6 +36,16 @@ Facts that shape the policy:
 
 Proposed: M1 follows one measurement policy and one investigation order.
 
+### 0. Owner-approved parameters ([owner decision 2026-11-29 16:36 CET](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/pull/65#issuecomment-7258230448))
+
+| ID | Decision |
+|---|---|
+| P1 | **Aggregate:** the target is met when the geometric mean is ≥ 100 FPS across the agreed scene set, plus a per-scene 1 % low floor of 60 FPS. Individual results and misses are reported transparently. |
+| P2 | **Exceptions:** a documented exception for large CPU-bound TSE scenes is allowed only after meaningful investigation and evidence. The investigation looks for generic solutions to the architectural bottlenecks, not scene-specific hacks. Remaining limitations are escalated explicitly. The floor is never silently waived and full attainment is never claimed when it is not reached. |
+| P3 | **Profile:** the "High-v1" draft (§3) is approved as the fixed quality baseline, including the existing culling and lighting defaults. No silent quality reductions. |
+| P4 | **Upscaler:** the temporal upscaler is **FSR 3.1** (upscaler only). It must be integrated into RTGL1, which has only FSR 1.0 and DLSS today: an **M1 work item** (POC-41/POC-99). Frame generation never counts. |
+| P5 | **Pack:** configs C and D use the most complete stable upscaled pack per campaign, with versions and manifests pinned for M1. An optional extra upscale pass on the remaining eligible textures is authorized only if it can complete within one hour (after E3, respecting the no-AI rule for effect/mixed atlases and the QA gates, no paid compute); otherwise the existing stable pack is used. The pack is never changed mid-comparison. Coverage is documented, and the baseline is rebuilt if the pack changes. |
+
 ### 1. Target definition
 
 | Item | Definition |
@@ -44,9 +54,9 @@ Proposed: M1 follows one measurement policy and one investigation order.
 | Output | exactly 2560×1440, borderless or exclusive fullscreen. A run whose client area is not 2560×1440 is invalid (the E3 window runs above had 2560×1415) |
 | Profile | the owner-approved **"High"** profile (§3). Changing it means a new profile version and new baselines |
 | Assets | config C/D: the upscaled pack, identified by its local manifest hash (the hash stays local, GATE-05) |
-| **Target mode** | **T-FSR-Q**: temporal FSR (source-built, MIT, POC-41/99), Quality preset |
+| **Target mode** | **T-FSR-Q**: temporal FSR 3.1 upscaler (source-built, MIT, POC-41/99, P4), Quality preset |
 | Always reported | **N** native 1440p (stretch goal); **S-Q** FSR 1.0 at Quality (interim proxy for the ray workload of T-FSR-Q, never counts toward the target); **T-DLSS** local measurement only, never counts and never distributed; **FG** reported separately, never counts |
-| Verdict metric | per scene, the median over ≥ 5 valid runs of the run mean FPS. Proposed aggregate: **"target met" when the geometric mean over the scene set is ≥ 100 FPS in T-FSR-Q and no scene's 1 % low is below 60 FPS**. The aggregate and the floor are owner questions (see Consequences); until answered, both per-scene and aggregate verdicts are reported |
+| Verdict metric | per scene, the median over ≥ 5 valid runs of the run mean FPS. Aggregate (owner-approved, P1): **"target met" when the geometric mean over the scene set is ≥ 100 FPS in T-FSR-Q and no scene's 1 % low is below 60 FPS**. Per-scene results and every miss are reported alongside the aggregate |
 | Scene set | POC-34: ≥ 3 TFE and ≥ 3 TSE scenes, ≥ 1 combat-heavy each, plus TSE 1_3_Teotihuacan and 2_1_Ziggurrat as named large-scene cases |
 
 ### 2. Measurement protocol
@@ -61,7 +71,7 @@ The implementation is harness v2 ([RD-014 annex A](../research/RD-014-annex-a-be
 6. **Ledger and reuse:** every cell is recorded in the shared ledger. A result is reused only when revision, config, assets and code path still apply (testing policy §3). Research-stage questions use the cheapest run; repeated quiet-mode runs only for baselines and real performance experiments.
 7. **Attribution before optimization:** POC-36 attributes ≥ 90 % of the frame time per scene to named CPU phases or GPU passes and gives a CPU- vs GPU-bound verdict before any optimization package starts.
 
-### 3. "High" profile (draft, owner approval required before POC-35)
+### 3. "High" profile (draft `High-v1`, approved by the owner as the fixed baseline, P3)
 
 RT on; reflections/refractions, shadows (sphere-light shadow bounces 2, directional 8, spotlight 2: current `srt_iMaxBounceShadows*` defaults) and indirect illumination on; default A-SVGF denoiser settings; full-size textures (no texture size cap or mip bias); current culling defaults (`srt_iCullingMaxSectorDepth` 8, quality level 0, `srt_fCullingMinAngularSize` 1.5); current M0.1 lighting defaults (`srt_iLegacyLights` 3, exposure mode default); vsync off, no frame cap, HUD as in normal play. The profile is a versioned file (for example `High-v1`) that the harness applies and hashes into `run.json`. Any cvar a later optimization changes in a way that alters the image becomes a separate, named setting and does not change `High-v1`.
 
@@ -97,7 +107,7 @@ Vulkan validation clean-up (POC-43) and the upstream RTGL1 defects (POC-44) run 
 | Target in native 1440p | simplest, no upscaler dependency | [ASM] needs ~1.5–1.8× on GPU-bound scenes and 3–6× on large TSE scenes; contradicts owner answer 1 | owner answer 1: native is the stretch goal |
 | Count DLSS toward the target | exists today in the fork | cannot be distributed (RD-007 §5.3); owner answer 1 | rejected |
 | Use FSR 1.0 (spatial) Quality as the target mode | exists today, same ray workload | spatial only, lower image quality; owner asked for temporal | used only as the interim proxy S-Q, never counts |
-| Per-scene target (every scene ≥ 100) | strict, no averaging | one CPU-bound level can block M1 although most scenes pass | still open: owner question 1 |
+| Per-scene target (every scene ≥ 100) | strict, no averaging | one CPU-bound level can block M1 although most scenes pass | not chosen: owner decision P1 (geometric mean plus per-scene 1 % low floor) |
 | Optimize the light path first (most visible "1000 lights" symptom) | intuitive | [EXP] light count does not move FPS on 1_3; [SRC] the GPU cost per sample is bounded | ranked 6 |
 | Move to RTGL1 `hl1` (light grid, ReSTIR) first | upstream answer to light sampling | API-incompatible, large port; does not address rank 1 | POC-42 desk study only, decision in the proposed RTGL1-baseline ADR |
 
@@ -109,17 +119,17 @@ Vulkan validation clean-up (POC-43) and the upstream RTGL1 defects (POC-44) run 
 - POC-45 must exist before the first optimization package merges, because the guard decides whether a change is a free optimization or a setting.
 - Revisit this ADR if the owner changes the target mode, the hardware or the budget, or if POC-36 shows the large TSE scenes are bound outside the renderer.
 
-Open owner questions (the lead opens them as `decision-required` once M1 starts):
+Former open owner questions, all decided on 2026-11-29 16:36 CET ([owner decision 2026-11-29 16:36 CET](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/pull/65#issuecomment-7258230448)):
 
-1. **Aggregation:** is the target met per scene, or by the scene-set geometric mean? With which 1 % low floor (proposed 60 FPS)?
-2. **Large TSE scenes:** if 1_3, 2_1 or 3_1 stay CPU-bound well below 100 FPS after the budget, is a documented per-scene limit acceptable while the rest of the set meets the target?
-3. **"High-v1":** approve the draft in §3, in particular whether the culling depth and legacy-light defaults are part of the fixed profile.
-4. **Temporal FSR version:** FSR 2.x or the FSR 3.1 upscaler (both MIT, source-built, upscaler only, no frame generation) as the RTGL1 fork dependency?
-5. **Upscaled pack for TSE:** E3's TSE runs peak at ~2.1 GiB VRAM, which suggests limited pack coverage on the TSE scenes. Which pack version defines configs C and D for each game?
+1. **Aggregation:** decided, P1 (geometric mean ≥ 100 FPS, 1 % low floor 60 FPS per scene).
+2. **Large TSE scenes:** decided, P2 (documented exception only after meaningful, generic investigation; explicit escalation).
+3. **"High-v1":** decided, P3 (approved, including the culling and legacy-light defaults).
+4. **Temporal FSR version:** decided, P4 (FSR 3.1 upscaler; to be integrated into RTGL1 as an M1 work item).
+5. **Upscaled pack for TSE:** decided, P5 (most complete stable pack per campaign, pinned; optional one-hour extra pass).
 
 ## Acceptance criteria (for proposed ADRs)
 
-- The owner has answered questions 1–3 (4 and 5 may follow before POC-41 and POC-35 respectively).
+- The owner has answered questions 1–5 (done, 2026-11-29 16:36 CET). Remaining: pin the pack versions and manifests (P5) before POC-35.
 - Annex A gaps G1–G6 are closed in harness v2. Five runs of one RT cell give CV ≤ 3 %, and a deliberately FG-contaminated run is rejected.
 - The "High-v1" profile file exists, is applied by the harness, and its hash appears in every run record.
 - POC-35 has produced the A/B/C baseline at 1440p in N and S-Q under this protocol.
