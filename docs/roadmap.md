@@ -87,6 +87,16 @@ Owner directive 2026-11-29 ([issue #58](https://github.com/Handelsonderneming-S-
 
 The definitive M1 benchmark baseline is recorded on Preview4, with EXP-029 as the Preview3 reference.
 
+#### Owner retest (2026-11-29/30) and Preview4.1 fix round
+
+The owner retested 0.1.0-preview4. The findings are recorded as [RDF-023..028](rendering-defects.md) (observations, not yet root-caused); tracks SKY (POC-127), LOAD (POC-128), FOL (POC-129) and the packaging fix (POC-130).
+
+- **Preview4 acceptance is open.** The build is not accepted yet.
+- **Blockers for Preview4.1:** the savegame-load crash (RDF-026, LOAD) and the RT image being far too dark during the TFE 01 opening storm (RDF-023, SKY).
+- **Investigated in parallel:** RT sky trailing (RDF-024), brightness pumping (RDF-025) and foliage/cut-out planes (RDF-028, FOL). Each goes into Preview4.1 if validated, otherwise it is listed as a known issue.
+- **Included:** the savegame folder fix (RDF-027). Preview3 and Preview4 shipped without the save subfolders, so saving was impossible; the assembly script is fixed for Preview4.1.
+- Formal M1 still starts only after owner acceptance of Preview4 (or Preview4.1).
+
 ## Foundation phases (Phase 0 plan)
 
 The original phase table stays valid as a list of capabilities. Its order is now governed by the stages above.
