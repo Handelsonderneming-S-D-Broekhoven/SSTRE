@@ -22,5 +22,6 @@ Canonical research dossiers: RD-001..008 from Phase 0, RD-009..014 added on 2026
 | [RD-016](RD-016-legacy-lighting-reconstruction.md) | Universal legacy lighting reconstruction in RT: lost and wrongly converted light contributions, native conversion, legacy ambient, lightmap-assisted compensation, probes (draft) | proposed ADR-0015, backlog POC-75..79 |
 | [RD-017](RD-017-legacy-effects-reconstruction.md) | Legacy atmospheric, translucent and particle effects: translucent light volumes, lightning and special effects, particles, effect-texture recipes (draft) | proposed ADR-0016, backlog POC-80..85 |
 | [RD-018](RD-018-menu-ui-modernization.md) | Menu asset enhancement and responsive, resolution-independent UI; MSDF font track per issue #21; controller-ready focus (draft) | proposed ADR-0017, backlog POC-86..88 |
+| [RD-021](RD-021-local-supervisor.md) | Local process-orchestration and hardware-utilization supervisor: job registry, completion events, reconciliation, idle detection, sampling, bounded remediation (draft, design only) | backlog POC-125 |
 
 Status vocabulary: **draft** (written, not reviewed) → **reviewed** (lead-reviewed) → **superseded**.
