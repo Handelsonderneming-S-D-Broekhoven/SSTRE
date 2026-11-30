@@ -51,6 +51,27 @@ jobs:
         shell: pwsh
         run: ./tests/regression/ci/parse_check.ps1
 
+  reg2:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check "jsonschema==4.26.0" "numpy==2.2.6" "pillow==11.3.0"
+
+      - name: REG2 unit tests (thresholds, comparisons, planner, worker; synthetic data only)
+        working-directory: tests/regression
+        run: python -m unittest discover -s reg2/tests -t . -v
+
   selftest:
     runs-on: windows-2022
     timeout-minutes: 10

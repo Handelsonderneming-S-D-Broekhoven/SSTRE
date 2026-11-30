@@ -1,0 +1,15 @@
+{
+  "schema_version": 1, "kind": "sstre-sequence", "id": "moving-camera-ghosting", "version": 1,
+  "description": "Steady 30 deg/s yaw for 2 s with marks every 0.5 s; captures every 100 ms. Candidate frame i is compared with reference frame i (same script time) for temporal lag / ghosting.",
+  "game": "TSE", "level": "Levels\\LevelsMP\\1_1_Palenque.wld",
+  "start": { "player_marker": true, "send_esc_after_start_s": 8 },
+  "mode": "moving-camera", "warmup_s": 6, "exposure": { "fixed": true },
+  "steps": [
+    { "op": "wait", "sec": 6 }, { "op": "turn", "yaw": 30 }, { "op": "mark", "id": "m00" },
+    { "op": "wait", "sec": 0.5 }, { "op": "mark", "id": "m01" }, { "op": "wait", "sec": 0.5 }, { "op": "mark", "id": "m02" },
+    { "op": "wait", "sec": 0.5 }, { "op": "mark", "id": "m03" }, { "op": "wait", "sec": 0.5 }, { "op": "mark", "id": "m04" },
+    { "op": "turn", "yaw": 0 }
+  ],
+  "captures": [ { "id": "path", "at_mark": "m00", "count": 20, "interval_ms": 100 } ],
+  "determinism": { "replays": 2, "pos_tolerance": 0.001, "heading_tolerance_deg": 0.01 }
+}
