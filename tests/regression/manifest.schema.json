@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/tests/regression/manifest.schema.json",
+  "title": "SSTRE regression suite manifest",
+  "description": "Declares every regression test, whether it is an assertion or a heuristic, and why a test is only a placeholder. Synthetic metadata only (GATE-05). Not a release gate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "suite", "tests"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": 1 },
+    "suite": { "const": "sstre-regression" },
+    "poc": { "type": "string" },
+    "directive": { "type": "string" },
+    "note": { "type": "string" },
+    "tests": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/test" } }
+  },
+  "$defs": {
+    "defectId": { "type": "string", "pattern": "^RDF-[0-9]{3}$" },
+    "invalidCode": {
+      "enum": ["INV-LAUNCH-FAILED", "INV-NO-LOG", "INV-NEVER-STARTED", "INV-STRAY-PROCESS", "INV-NO-GPU-LOCK",
+               "INV-PERSISTED-CVAR-LEAK", "INV-ENGINE-MISMATCH", "INV-NO-HEARTBEAT", "INV-LOAD-NOT-TRIGGERED"]
+    },
+    "expectation": { "enum": ["pass", "fail"] },
+    "cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "launcher", "api", "level", "role", "expect"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "launcher": { "enum": ["TFE", "TFE-Classic", "TSE", "TSE-Classic"] },
+        "api": { "enum": ["opengl", "vulkan", "rt"] },
+        "level": { "type": "string", "pattern": "^Levels\\\\[A-Za-z0-9_\\\\]+\\.wld$" },
+        "role": { "enum": ["test", "control"] },
+        "optional": { "type": "boolean" },
+        "known_defect": { "$ref": "#/$defs/defectId" },
+        "expect": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["default"],
+          "properties": {
+            "default": { "$ref": "#/$defs/expectation" },
+            "by_label": { "type": "object", "additionalProperties": { "$ref": "#/$defs/expectation" } }
+          }
+        }
+      }
+    },
+    "test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "defects", "class", "kind", "handler", "state", "priority", "pass_criteria"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^REG-[A-Z]+-[0-9]{3}$" },
+        "title": { "type": "string", "minLength": 8 },
+        "defects": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/defectId" } },
+        "class": { "enum": ["assertion", "heuristic"] },
+        "kind": { "enum": ["static", "hardware"] },
+        "handler": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
+        "state": { "enum": ["active", "placeholder", "planned"] },
+        "priority": { "type": "string" },
+        "pass_criteria": { "type": "string", "minLength": 20 },
+        "params": { "type": "object" },
+        "needs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["gpu", "input"],
+          "properties": {
+            "gpu": { "type": "boolean" },
+            "input": { "enum": ["none", "esc-at-start"], "description": "Scripted input is overwritten by CGame::GameHandleTimer: no motion via cvars. Only ESC (closes NETRICSA) is allowed." }
+          }
+        },
+        "heuristic": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["advisory", "statistic"],
+          "properties": { "advisory": { "const": true }, "statistic": { "type": "string" }, "thresholds_documented_in": { "type": "string" } }
+        },
+        "invalid_run_checks": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/invalidCode" } },
+        "cells": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/cell" } },
+        "controls": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["build_id", "expect", "why"],
+            "properties": { "build_id": { "type": "string" }, "expect": { "$ref": "#/$defs/expectation" }, "why": { "type": "string" } }
+          }
+        },
+        "exception": { "type": "string", "minLength": 20, "description": "Why this test is not an active assertion yet (documented exception)." },
+        "unblocked_by": { "type": "string", "minLength": 5 }
+      },
+      "allOf": [
+        { "if": { "properties": { "class": { "const": "heuristic" } }, "required": ["class"] }, "then": { "required": ["heuristic"] } },
+        { "if": { "properties": { "class": { "const": "assertion" } }, "required": ["class"] }, "then": { "not": { "required": ["heuristic"] } } },
+        { "if": { "properties": { "state": { "enum": ["placeholder", "planned"] } }, "required": ["state"] }, "then": { "required": ["exception", "unblocked_by"] } },
+        { "if": { "properties": { "state": { "const": "active" } }, "required": ["state"] }, "then": { "not": { "required": ["exception"] } } },
+        { "if": { "properties": { "kind": { "const": "hardware" } }, "required": ["kind"] }, "then": { "required": ["needs"], "properties": { "needs": { "properties": { "gpu": { "const": true } } } } } },
+        { "if": { "properties": { "kind": { "const": "static" } }, "required": ["kind"] }, "then": { "not": { "required": ["cells"] } } },
+        { "if": { "properties": { "state": { "const": "active" }, "kind": { "const": "hardware" } }, "required": ["state", "kind"] }, "then": { "required": ["cells", "invalid_run_checks"] } }
+      ]
+    }
+  }
+}

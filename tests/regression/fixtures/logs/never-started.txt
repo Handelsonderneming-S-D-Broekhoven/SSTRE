@@ -1,0 +1,7 @@
+--- Serious Engine Startup ---
+  SeriousEngine Build: 10000.10
+Command line world: 'Levels\LevelsMP\1_1_Palenque.wld'
+Starting session: 'Levels\LevelsMP\1_1_Palenque.wld'
+  level: 'Levels\LevelsMP\1_1_Palenque.wld'
+  max players: 1
+  network is off

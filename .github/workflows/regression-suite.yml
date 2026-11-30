@@ -1,0 +1,73 @@
+name: regression-suite
+
+# Lightweight checks of the permanent regression suite (POC-133, owner directive #81): PowerShell
+# syntax of the harness scripts, manifest schema and rules, defect-to-test cross-check, and the
+# verdict/invalid-run detector logic on synthetic fixtures. No game, no GPU, no game data.
+# Hardware-dependent tests run locally on the reference machine through the GPU lock.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tests/regression/**"
+      - "docs/rendering-defects.md"
+      - ".github/workflows/regression-suite.yml"
+  pull_request:
+    paths:
+      - "tests/regression/**"
+      - "docs/rendering-defects.md"
+      - ".github/workflows/regression-suite.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  manifest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install validator dependency
+        run: python -m pip install --disable-pip-version-check "jsonschema==4.26.0"
+
+      - name: Manifest schema, manifest rules, defect-to-test cross-check
+        run: python tests/regression/ci/check_suite.py
+
+      - name: PowerShell syntax check (pwsh)
+        shell: pwsh
+        run: ./tests/regression/ci/parse_check.ps1
+
+  selftest:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: PowerShell syntax check (Windows PowerShell 5.1)
+        shell: powershell
+        run: ./tests/regression/ci/parse_check.ps1
+
+      - name: Detector and verdict logic on synthetic fixtures
+        shell: powershell
+        run: ./tests/regression/selftest.ps1
+
+      - name: Runner lists the manifest
+        shell: powershell
+        run: ./tests/regression/reg-run.ps1 -List
