@@ -44,3 +44,29 @@ Every local runtime, GPU or benchmark run is recorded in a shared ledger on the 
 ## 6. Test hardware availability
 
 - AMD RDNA2 Linux hardware is not available at present. The owner intends to allocate hardware from trading inventory soon (decision 2026-11-29, [issue #58 comment 7256356526](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/58#issuecomment-7256356526)). Physical AMD validation is deferred until availability is confirmed; it does not block current work. No report, matrix or release note may claim AMD validation until it has run on real hardware. Emulation evidence (RD-015) is labelled as such.
+
+## 7. Permanent regression suite and the defect-to-test rule
+
+Owner directive SSTRE #81 (2026-11-30, POC-133) establishes a permanent regression suite. It implements the "targeted regression suites" of the integration stage in section 1; it does **not** add a release gate, change any exit criterion, or widen the scope of a milestone. Anything beyond the Preview4.1 blockers needs the lead's approval and, where it adds scope or a gate, the owner's.
+
+### 7.1 Defect-to-test rule
+
+- Every defect that reaches the status **fixed** in the [rendering defect register](../rendering-defects.md) (and every other confirmed, fixed defect) gets a regression test in the suite, linked by its register id in the test's `defects` field, **or** a documented exception. The test is added with the fix or within the same preview cycle; the register entry names it.
+- The test must fail on the broken revision and pass on the fixed one. Where the broken revision still exists (a shipped build), the suite records that as a cell with an expected failure ("known defect detected"), so a detector that can no longer see the defect is noticed.
+- A **documented exception** is a manifest entry with state `placeholder` (defect known, test not yet possible) or `planned` (coverage requested, not yet built), a written `exception` reason and an `unblocked_by` condition. Accepted reasons: the fix has not landed; the root cause is not established, so no pass criterion exists; the defect needs input the harness cannot give (scripted input is overwritten, so no camera motion via cvars); the evidence is a visual statistic with no deterministic criterion (heuristic only); the test needs hardware that is not available. An exception is reviewed at every preview.
+
+### 7.2 Assertions, heuristics and invalid runs
+
+- Every test is classified in the manifest as an **assertion** (a deterministic condition on logs, files or process state: alive after load, folders present, no crash) or a **heuristic** (an image or time-series statistic with thresholds, for example luminance, flicker or sky residue).
+- A heuristic is **advisory**: its result is reported as such, it never fails a run on its own and is never a gate by itself. Screenshots and contact sheets support a human judgement; they are not a pass criterion. A heuristic may be promoted to an assertion only when the threshold was derived from a fixed, accepted behaviour and is documented.
+- A run is **invalid** when it did not test what it claims to test. An invalid run is neither a pass nor a failure of the product: it is recorded as inconclusive with its reason code and is never reused as evidence. The suite detects at least: failed or unreported launches (no process, no log, level never started), a stray game process, a missing GPU lock, persisted settings leaking into a run (`persistent extern` state in `PersistentSymbols.ini`, a leftover `cmd_cmdOnTick`), a runtime `Engine.dll` that is not the intended one, a scripted step that never ran because game time did not advance (NETRICSA open at level start pauses the game), and a scripted load that was never triggered. Autosaves (PlayerMarker) are told apart from scripted saves by count.
+- Isolation: every run starts from a runtime copy whose persisted settings were restored from the pristine build; test runs never write into a build folder.
+
+### 7.3 Where tests run
+
+| Kind | Where | Rules |
+|---|---|---|
+| lightweight (script parse check, manifest schema and rules, verdict and detector logic on synthetic fixtures) | CI on every pull request touching the suite | no game, no GPU, no game data, synthetic fixtures only |
+| hardware-dependent (game launches) | locally on the reference machine | one GPU-lock ticket per invocation, game watchdog, quiet mode where the run needs it, disk on the scratch volume, detached jobs through the job supervisor, every result in the ledger (track REG) |
+
+Results are reported as executed, reused (ledger id), skipped, deferred or invalidated, as in section 3. Priority order: the confirmed Preview4.1 blockers first, then the coverage areas of the directive (save and load, map transitions, renderer switching, persisted settings, crash detection, representative visual checks across TFE/TSE and the supported renderers) as the lead schedules them.
