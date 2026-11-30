@@ -56,10 +56,10 @@ Side exits: `deferred` (to Preview4 or a later stage, with reason), `wont-fix` (
 | [RDF-022](#rdf-022-tse-2_1-marker-1-renders-black-in-rt) | TSE `2_1` marker 1 renders black in RT | TSE | RT | engine (RT layer) [ASM] | S2 | new | LIGHT | POC-76 |
 | [RDF-023](#rdf-023-rt-too-dark-during-the-tfe-01-opening-storm) | RT too dark during the TFE 01 opening storm (owner retest of Preview4) | TFE | RT | engine (RT layer) [ASM] | S2 | triaged | SKY | POC-127 |
 | [RDF-024](#rdf-024-rt-sky-trailing-and-ghosting-in-tfe-01) | RT sky trailing and ghosting in TFE 01 (owner retest of Preview4) | TFE | RT | engine (RT layer) [ASM] | S3 | new | SKY | POC-127 |
-| [RDF-025](#rdf-025-rt-brightness-flicker-and-pumping) | RT brightness flicker and pumping (owner retest of Preview4) | TFE (TSE to check) | RT | engine (RT layer) [ASM] | S3 | new | LIGHT5 | POC-131 |
-| [RDF-026](#rdf-026-loading-a-savegame-crashes) | Loading a savegame crashes (owner retest of Preview4) | TSE (TFE to check) | RT; other launchers to check | engine | S1 | triaged | LOAD | POC-128 |
+| [RDF-025](#rdf-025-rt-brightness-flicker-and-pumping) | RT brightness flicker and pumping (owner retest of Preview4) | TFE (TSE to check) | RT | engine (RT layer) [ASM] | S3 | open (EXP-033: no pumping with a static camera) | LIGHT5 | POC-131 |
+| [RDF-026](#rdf-026-loading-a-savegame-crashes) | Loading a savegame crashes (owner retest of Preview4) | TSE (TFE to check) | RT; other launchers to check | engine | S1 | fix validated | LOAD | POC-128 |
 | [RDF-027](#rdf-027-saving-impossible-as-shipped-missing-savegame-subfolders) | Saving impossible as shipped: missing savegame subfolders (owner retest of Preview4) | TFE, TSE | all | packaging | S2 | fixed | LOAD (packaging) | POC-130 |
-| [RDF-028](#rdf-028-foliage-and-cut-out-planes-look-wrong) | Foliage and cut-out planes look wrong (owner retest of Preview4) | to establish | to establish | to establish (assets or RT layer) | S3 | new | FOL | POC-129 |
+| [RDF-028](#rdf-028-foliage-and-cut-out-planes-look-wrong) | Foliage and cut-out planes look wrong (owner retest of Preview4) | to establish | to establish | to establish (assets or RT layer) | S3 | fixes F2 + F3 approved for 4.1 | FOL, FOL2 | POC-129 |
 
 ## Entry template
 
@@ -605,9 +605,10 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Severity | S3 |
 | Suspected layer | [ASM] exposure adaptation. |
 | Confirmed root cause | not yet |
+| Evidence 2026-11-30 | EXP-033 ([PR #85](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/pull/85)) shows no brightness pumping with a static camera. The barrier fix is FPS-neutral and is not shown to fix the pumping. The motion cases (the owner's reproduction) are blocked by input injection and remain untested. |
 | Owner track / POC | LIGHT5, POC-131 (moved from SKY on 2026-11-30) |
-| Status | new (2026-11-30) |
-| Links | RDF-023, EXP-020c, EXP-033 (draft) |
+| Status | open (2026-11-30); not a Preview4.1 blocker |
+| Links | RDF-023, EXP-020c, EXP-033 |
 
 ### RDF-026: Loading a savegame crashes
 
@@ -623,9 +624,10 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Kind | engine |
 | Severity | S1 |
 | Suspected layer | engine (savegame load path) [ASM]. |
-| Confirmed root cause | not yet; crash analysis comes first, then fix and a repro on all launchers |
+| Confirmed root cause | Use-after-free of the RT translucent-brush cache (introduced with the FXT translucent-brush path) after a same-level quickload: the cached scene was kept across the load because the level name did not change, and `SceneBrushes::UploadRasterizedTranslucent` then touched freed brush and animation objects (crash in `CAnimObject::FrameInTime`). Fix: the scene is marked stale when the game stops and is rebuilt on the next `ProcessWorld` (SSRT, TFE and TSE). Verified by crash-dump stack and source; runtime repro with the shipped DLL, no crash with the fix. |
+| Evidence 2026-11-30 | Runtime validation: with the DLL as shipped in Preview4 the crash reproduced in TSE RT and TSE-Classic RT; with the fix it did not. Vulkan is unaffected. TFE did not reproduce. Per-asset evidence stays local. |
 | Owner track / POC | LOAD, POC-128 |
-| Status | triaged (2026-11-30) |
+| Status | fix validated (2026-11-30); goes into Preview4.1 |
 | Links | Candidate blocker for Preview4.1. RDF-027 is the separate packaging cause of failed saving |
 
 ### RDF-027: Saving impossible as shipped: missing savegame subfolders
@@ -662,6 +664,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Severity | S3 |
 | Suspected layer | unknown. Either texture upscaling (alpha, mip alpha coverage, dilation, premultiplication) or RT rendering (alpha-test or any-hit, threshold, mip level). |
 | Confirmed root cause | not yet |
-| Owner track / POC | FOL, POC-129 |
-| Status | new (2026-11-30) |
+| Decision 2026-11-30 | The owner approved fixes F2 and F3 for Preview4.1 (track FOL2). |
+| Owner track / POC | FOL, FOL2, POC-129 |
+| Status | fixes F2 + F3 approved for Preview4.1 (2026-11-30) |
 | Links | POC-123, EXP-032 (draft) |
