@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current stage: M0.1, Rendering Correctness & Legacy Visual Modernization**, leading to the presentation build **0.1.0-preview3** and the required polish build **0.1.0-preview4** (owner directive 2026-11-29, [issue #58](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/58#issuecomment-7258851780)). M0 is done: 0.1.0-preview2 was delivered on 2026-11-28 (umbrella PRs #14–#18 merged). Phase 0 was reviewed by the owner on 2026-11-27. No calendar or budget is approved; effort is estimated per work package in the [backlog](backlog.md).
+**Current stage: M1, RT and Engine Performance** (started 2026-11-30). Stage M0.1 (Rendering Correctness & Legacy Visual Modernization) is **closed**: the owner accepted **0.1.0-preview4.1** on 2026-11-30 ([issue #58](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/58), comment 7286814361). Earlier history: presentation build 0.1.0-preview3 and the required polish build 0.1.0-preview4 (owner directive 2026-11-29, [issue #58](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/58#issuecomment-7258851780)). M0 is done: 0.1.0-preview2 was delivered on 2026-11-28 (umbrella PRs #14–#18 merged). Phase 0 was reviewed by the owner on 2026-11-27. No calendar or budget is approved; effort is estimated per work package in the [backlog](backlog.md).
 
 ## Priority order (owner directives, binding)
 
@@ -15,8 +15,8 @@ The owner's evening directive of 2026-11-28, issued after testing preview2, inse
 | Stage | Objective | Entry criteria | Exit criteria (measurable) | Work packages | Status |
 |---|---|---|---|---|---|
 | **M0** Demonstration build | Integrated, playable preview: Classic-VK engine, optional RT, local HD layers, reproducibly AI-enhanced textures for the slice levels | sprint-2 pieces available | preview2 assembled locally; TFE `01_Hatshepsut` and TSE `1_0_InTheLastEpisode` and `1_1_Palenque` play in RT, Vulkan and OpenGL, and `1_2_Palenque` does not hang; engine patch series and docs merged after green CI; nothing questionable published (GATE-05) | sprint 2 ([backlog status](backlog.md#phase-1-sprint-status-2026-11-27)) | **done**: 0.1.0-preview2 delivered 2026-11-28 ([EXP-017](experiments/EXP-017-engine-integration.md), [EXP-019](experiments/EXP-019-vertical-slice-assets.md)); PRs #14–#18 merged; the preview2 build is kept unchanged as the reference build |
-| **M0.1** Rendering correctness and legacy visual modernization | A visually correct, representative rendering baseline before performance work: universal legacy lighting reconstruction in RT, translucent light volumes, lightning and atmospheric effects, particles, general rendering defects, menu textures and responsive menu scaling | M0 exit; owner directive 2026-11-28 (evening); preview2 reference build kept | the [Preview3](#010-preview3) exit criteria P3-1..P3-13 pass; the menu criteria UI-1..UI-6 pass in Preview3, or in [Preview4](#010-preview4-required-gate) with the reason recorded; every S1/S2 entry of the [rendering defect register](rendering-defects.md) is `verified`, `closed`, or `deferred` by the lead with a reason | POC-75..93 ([backlog](backlog.md#stage-m01--rendering-correctness-and-legacy-visual-modernization)); dossiers [RD-016](research/RD-016-legacy-lighting-reconstruction.md), [RD-017](research/RD-017-legacy-effects-reconstruction.md), [RD-018](research/RD-018-menu-ui-modernization.md) | **in progress** (planning 2026-11-28) |
-| **M1** RT and engine performance | ≈100 FPS mean with RT, "High" profile and the upscaled pack at 2560×1440 on an RTX 4070, without frame generation | **Preview4 owner acceptance** (Preview4 exit criteria pass, the build is assembled, docs are merged after green CI; owner directive 2026-11-29, [issue #58](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/58#issuecomment-7258851780)); benchmark harness v2 (POC-33) ready | (a) four-way benchmark A/B/C/D on ≥ 3 TFE and ≥ 3 TSE scenes incl. combat, with avg FPS, 1 % low, p50/p95/p99, GPU %, CPU % and VRAM, reported per mode (native, spatial, temporal, frame generation); (b) target met in the agreed mode, **or** the stop rule triggered and the owner has decided on the escalation memo; (c) 0 Vulkan validation errors in RT and raster on the test levels; (d) RTGL1 defects classified and fixed or documented; (e) no image change without an explicit setting (quality guard) | POC-33..46 | not started (POC-33 infrastructure may proceed) |
+| **M0.1** Rendering correctness and legacy visual modernization | A visually correct, representative rendering baseline before performance work: universal legacy lighting reconstruction in RT, translucent light volumes, lightning and atmospheric effects, particles, general rendering defects, menu textures and responsive menu scaling | M0 exit; owner directive 2026-11-28 (evening); preview2 reference build kept | the [Preview3](#010-preview3) exit criteria P3-1..P3-13 pass; the menu criteria UI-1..UI-6 pass in Preview3, or in [Preview4](#010-preview4-required-gate) with the reason recorded; every S1/S2 entry of the [rendering defect register](rendering-defects.md) is `verified`, `closed`, or `deferred` by the lead with a reason | POC-75..93 ([backlog](backlog.md#stage-m01--rendering-correctness-and-legacy-visual-modernization)); dossiers [RD-016](research/RD-016-legacy-lighting-reconstruction.md), [RD-017](research/RD-017-legacy-effects-reconstruction.md), [RD-018](research/RD-018-menu-ui-modernization.md) | **closed** (owner acceptance of 0.1.0-preview4.1, 2026-11-30) |
+| **M1** RT and engine performance | ≈100 FPS mean with RT, "High" profile and the upscaled pack at 2560×1440 on an RTX 4070, without frame generation | **Preview4 owner acceptance** (Preview4 exit criteria pass, the build is assembled, docs are merged after green CI; owner directive 2026-11-29, [issue #58](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/58#issuecomment-7258851780)); benchmark harness v2 (POC-33) ready | (a) four-way benchmark A/B/C/D on ≥ 3 TFE and ≥ 3 TSE scenes incl. combat, with avg FPS, 1 % low, p50/p95/p99, GPU %, CPU % and VRAM, reported per mode (native, spatial, temporal, frame generation); (b) target met in the agreed mode, **or** the stop rule triggered and the owner has decided on the escalation memo; (c) 0 Vulkan validation errors in RT and raster on the test levels; (d) RTGL1 defects classified and fixed or documented; (e) no image change without an explicit setting (quality guard) | POC-33..46 | **in progress** (started 2026-11-30; comparisons against the immutable reference build 0.1.0-preview4.1) |
 | **M3** Geometry enhancement (runs **before** M2; Origin: [issue #22](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/22)) | Less visible angularity of prominent geometry: shading facets (normal smoothing, terminator correction) and real silhouette angularity (selective offline subdivision or mesh refinement), world brushes and model meshes (characters, enemies, props, curved architecture) treated separately, ranked by a gameplay-capture survey | **M1 exit** (optimized baseline D recorded); the CPU-only survey POC-94 may overlap M1 | RD-013 §7 criteria and the issue #22 acceptance criteria (RD-013 §1.1): measurable and visible improvement on the top-ranked POC-94 scenes of both campaigns; gameplay, collision, animation, material mapping, UVs, LOD and sector/portal/visibility semantics unchanged; all backends validated; triangle, memory, BLAS/TLAS and frame-time cost against the M1 baseline in POC-53; all techniques optional. Displacement (RD-013 technique 4) is **not** in M3: it needs M2 height maps and is the M2 follow-up POC-95 | POC-94, POC-54..56 | not started |
 | **M2** PBR and hex-tiling (after M3; Origin: [issue #22](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/22)) | PBR materials (normal, roughness, metallic, height, emissive), automated classification and QA, compression and packing, quality profiles; realtime stochastic hex-tiling as a generic RTGL1 feature, with baked, hybrid and low-end variants; follow-up: optional displacement of M3 render meshes from the new height maps | **M3 exit** (geometry enhancement validated; the M1 baseline D stays the cost reference) | (a) RD-008 §5 phase-5 criteria a–d; (b) hex-tiling criteria in RD-011 §7; (c) each feature benchmarked alone and combined against D (POC-53), including the M3 features; none with disproportionate cost is on by default; (d) PBR and hex-tiling work on the M3 render meshes (tangents per UV chart) | POC-47..53, POC-95 | not started |
 | **M4** Native controller support | PC fully usable without keyboard and mouse; Xbox, DS4/DualSense and generic pads; Steam Input; Steam Deck | M3 and M2 implemented and validated, i.e. M2 exit (input design may start earlier, CPU only) | RD-012 §7 items 1–3; Steam Deck validated on hardware | POC-57..60; parallel, low priority, non-blocking: POC-98 (custom crosshair and sniper overlay, after M2) | not started |
@@ -85,29 +85,63 @@ Owner directive 2026-11-29 ([issue #58](https://github.com/Handelsonderneming-S-
 | **Deliverable** | a versioned local build with launch instructions, provenance, changelog, known limitations and an owner acceptance checklist |
 | **Exit** | the Preview4 build is assembled and its docs are merged after green CI; the owner accepts Preview4 against the checklist. Formal M1 execution begins only after this acceptance |
 
-The definitive M1 benchmark baseline is recorded on Preview4, with EXP-029 as the Preview3 reference.
+The definitive M1 benchmark baseline is recorded on the accepted Preview4.1 (immutable reference build for M1 comparisons), with EXP-029 as the Preview3 reference.
 
 #### Owner retest (2026-11-29/30) and Preview4.1 fix round
 
 The owner retested 0.1.0-preview4. The findings are recorded as [RDF-023..028](rendering-defects.md) (observations, not yet root-caused); tracks SKY (POC-127), LOAD (POC-128), FOL (POC-129) and the packaging fix (POC-130).
 
-- **Preview4 acceptance is open.** The build is not accepted yet.
+- **Preview4 was not accepted as such;** the findings below led to Preview4.1, which the owner accepted on 2026-11-30 (see "M0.1 closure" below).
 - **Blockers for Preview4.1:** the savegame-load crash (RDF-026, LOAD) and the RT image being far too dark during the TFE 01 opening storm (RDF-023, SKY).
 - **Investigated in parallel:** RT sky trailing (RDF-024), brightness pumping (RDF-025) and foliage/cut-out planes (RDF-028, FOL). Each goes into Preview4.1 if validated, otherwise it is listed as a known issue.
 - **Update 2026-11-30 (Preview4.1 scope):**
   - RDF-028: fixes F2 and F3 are now in scope (owner approved 2026-11-30; track FOL2).
   - RDF-026: the fix was validated at runtime on 2026-11-30. The TSE RT and TSE-Classic RT crash reproduced with the shipped DLL and did not reproduce with the fix; Vulkan is unaffected; TFE did not reproduce.
   - RDF-025: EXP-033 ([PR #85](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/pull/85)) shows no pumping with a static camera. The barrier fix is FPS-neutral and not shown to fix the pumping, so RDF-025 stays open; the motion cases are blocked by input injection.
-- **Preview4.1 status (2026-11-30):** assembled and validated 2026-11-30 as a local build, ready for owner retest; owner acceptance is pending.
+- **Preview4.1 status (2026-11-30):** assembled and validated 2026-11-30 as a local build; accepted by the owner on 2026-11-30 (see "M0.1 closure" below).
   - Contents: RDF-026 fixed (quickload use-after-free); RDF-023 fixed (`srt_iAnimatedBlendMode 1`); RDF-024 fixed (`srt_iSkyLayerOrder 1`); RDF-028 F2 (`srt_iAlphaTestMode 1`) and F3 (colour ringing clamp) with a small visible gain; an RTGL1 histogram barrier correctness fix (not an RDF-025 fix).
-  - RDF-023, RDF-024 and RDF-026 are "fixed in 0.1.0-preview4.1, pending owner retest", not closed.
+  - RDF-023, RDF-024, RDF-026 and RDF-027 are "fixed in 0.1.0-preview4.1, accepted by owner 2026-11-30".
   - Engine patch series: SSTRE-Engine #11 (classic-vk 0065-0076, rtgl1 0011-0012). Experiments: EXP-031 ([#95](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/pull/95)), EXP-032b ([#96](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/pull/96)), EXP-033 ([#85](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/pull/85)), EXP-034 ([#97](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/pull/97)).
   - RDF-025 stays open: EXP-034 rules out exposure; the main measured effect is an interior settle after movement (RTGL1 temporal accumulation suspected), plus rare single-frame events while turning that do not reproduce. It is not yet shown to match the owner's observation (owner question DEC-20261130-07 open).
   - New low-severity finding RDF-029 (RT visible sky ignores the SE blending shade layer, from EXP-031); follow-up in SKY, not a Preview4.1 blocker.
 - **Owner decisions 2026-11-30:** DEC-20261130-05 = B (keep the colour-only F3 in 4.1; a conservative alpha-channel ringing correction goes to Preview5 with a pack rebuild and an A/B of cut-out coverage and performance). DEC-20261130-06 = A (F1 footprint-matched alpha-test LOD goes to Preview5, track FOL3, POC-137, validated independently and together with the alpha correction; F5 thin-surface lighting stays planned for M2).
 - **Preview5 scope (planned):** track FOL3 (POC-137): RT foliage F1 plus the alpha ringing correction (RDF-028). Dev-only input-injection test hook POC-138 supports the regression suite and the RDF-025 motion cases.
 - **Included:** the savegame folder fix (RDF-027). Preview3 and Preview4 shipped without the save subfolders, so saving was impossible; the assembly script is fixed for Preview4.1.
-- Formal M1 still starts only after owner acceptance of Preview4 (or Preview4.1).
+- Formal M1 started on 2026-11-30 after owner acceptance of Preview4.1.
+
+#### M0.1 closure: owner acceptance of 0.1.0-preview4.1 (2026-11-30)
+
+The owner approved Preview4.1 on 2026-11-30 ([issue #58](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/58), comment 7286814361) and closed the M0.1 owner acceptance gate. Issues #28 (weapon viewmodel) and #31 (chainsaw) were closed with this acceptance (POC-96, POC-97).
+
+- **Owner statement on vegetation (RDF-028):** vegetation remains acceptable for this phase and is not a blocker for M0.1 or M1. The outstanding alpha-channel ringing and footprint-matched alpha-test LOD improvements remain a separate FOL3 track for Preview5 (POC-137), as previously approved; thin-surface lighting (F5) remains in M2.
+- **Known open item:** the RDF-025 / LIGHT6 micro-flicker investigation stays open and documented (EXP-034). Acceptance is not evidence that every known defect is resolved.
+- **Immutable reference:** Preview4.1 is kept unchanged as the accepted reference build for all M1 comparisons.
+
+**Accepted build identity (0.1.0-preview4.1)**
+
+| Item | Value |
+|---|---|
+| Version | 0.1.0-preview4.1 |
+| Engine | branch `m01/preview41`, commit `c958939b` |
+| Public patch series | SSTRE-Engine #11 (classic-vk 0065-0076, rtgl1 0011-0012) |
+| RTGL1 | `15916cd` |
+| Content | vertical slice v1 plus the FOL2 F3 slice |
+
+**Validation evidence summary**
+
+- Assembly and provenance checks passed.
+- RDF-019: 4/4.
+- Static and hardware regression suite (REG) passed, including REG-LOAD-001 (savegame load) on TSE RT, TSE-Classic RT, TSE Vulkan and TFE RT.
+- Smoke test: 12/12 launchers.
+- SKY: TFE storm in RT and Vulkan, 0.49.
+- Foliage checks passed.
+- FPS, TFE d1, RT, 1440p: 56.5 and 58.1 against 58.3 for the reference.
+
+**Release notes (0.1.0-preview4.1)**
+
+- Fixed: savegame load crash (RDF-026); savegame folder packaging, so saving works as shipped (RDF-027); RT too dark during the TFE 01 opening storm (RDF-023); RT sky trailing and ghosting (RDF-024).
+- Improved: foliage and cut-out planes, colour ringing clamp and alpha-test mode (RDF-028 F2 and F3); RTGL1 histogram barrier correctness fix.
+- Known limitations: RDF-025 RT micro-flicker (open, under investigation); RDF-028 alpha-channel ringing and footprint-matched alpha-test LOD (FOL3, Preview5); RDF-029 RT visible sky ignores the SE blending shade layer (low severity); thin-surface lighting (M2).
 
 ## Foundation phases (Phase 0 plan)
 
