@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | **Draft for owner and legal review.** Evidence-based audit. It is **not legal advice and not a legal clearance**. Every conclusion is either an observed fact with its source or a labelled hypothesis. |
+| Status | **Draft for owner and legal review.** Owner decisions of 2026-11-30 on the resulting questions are recorded in the [decision matrix](licensing-decision-matrix.md) §0. Evidence-based audit. It is **not legal advice and not a legal clearance**. Every conclusion is either an observed fact with its source or a labelled hypothesis. |
 | Date | 2026-11-30 |
 | Track | LIC, backlog POC-132 (owner directive, issue #78) |
 | Related | [ADR-0006](../adr/0006-licensing-boundaries.md), [ADR-0008](../adr/0008-engine-patch-distribution.md), [notices policy](../policies/notices-policy.md), [RD-007](../research/RD-007-licensing.md), [EXP-003](../experiments/EXP-003-runtime-dependency-licensing.md), [EXP-004](../experiments/EXP-004-upstream-publication-audit.md), [upstream contribution policy](../policies/upstream-contributions.md), [patch provenance register](patch-provenance-register.md), [decision matrix](licensing-decision-matrix.md) |

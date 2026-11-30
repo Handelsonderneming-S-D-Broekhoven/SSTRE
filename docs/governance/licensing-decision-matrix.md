@@ -2,11 +2,27 @@
 
 | Field | Value |
 |---|---|
-| Status | **Proposal. Nothing in this document is in force.** Every licence change, additional licence offer and contributor-agreement option below needs **explicit owner approval and legal review** before adoption (backlog GATE-06). Not legal advice. |
+| Status | **Owner policy decisions A1–A8 of 2026-11-30 recorded (§0).** They are policy decisions and planning approvals. **No existing file has changed licence yet**: every header or licence change and the adoption of the CLA still need legal review first (backlog GATE-06), and all release gates stay in force. Not legal advice. |
 | Date | 2026-11-30 |
 | Track | LIC, backlog POC-132 (owner directive, issue #78) |
 | Binding today | [ADR-0006](../adr/0006-licensing-boundaries.md) (repository licences, DCO, copyright holder), [ADR-0008](../adr/0008-engine-patch-distribution.md), [notices policy](../policies/notices-policy.md), GATE-05 |
 | Evidence | [licensing audit](licensing-audit.md), [patch provenance register](patch-provenance-register.md), [RD-007](../research/RD-007-licensing.md) |
+
+## 0. Owner decisions of 2026-11-30 (issue #78)
+
+Relayed by the lead. These are policy decisions and planning approvals. Substantive relicensing, the additional licence offers in file headers and the adoption of the CLA still wait for legal review (GATE-06). Existing release gates (ADR-0006 rule 6, GATE-03, GATE-05) are unchanged.
+
+| # | Decision (summary of the owner's text) | Effect in this document | Still open |
+|---|---|---|---|
+| A1 | Approved: `MIT` for SSTRE changes to existing MIT RTGL1 files; `GPL-2.0-or-later` for eligible new, independent, original RTGL1 files, with `MIT` offered on upstream contribution where appropriate | §2, §3.2 adopted as policy | the statement in SSTRE-Engine `THIRD_PARTY_NOTICES.md` and the header changes (GATE-06) |
+| A2 | Scope the DCO requirement to external contributors. Do not fabricate human sign-offs for agent commits; preserve provenance | §4.4; CONTRIBUTING change on branches `lic/dco-scope` in all five repositories | a legal view on Q-L1 stays useful but does not block |
+| A3 | Approved as proposed: `GPL-2.0-or-later` for eligible new standalone engine files and tools; `CC-BY-SA-4.0` alongside the GPL for original docs; a GPLv3 §14 proxy **proposal** for the GPLv3-only repositories; `AGPL-3.0` only for eligible future independent network services; preserve upstream compatibility | §2, §3 adopted as policy | header and `REUSE.toml` patches and the proxy wording, all after GATE-06 legal review |
+| A4 | Prepare a non-exclusive CLA now that grants sufficient relicensing and commercial-licensing rights, while contributors keep ownership and contributions stay publicly available under copyleft. No copyright assignment. The draft goes to owner and legal review before adoption | §4.3, §4.5; [CLA draft](cla-draft.md) (**DRAFT, not adopted**) | owner and legal review of the draft; adoption and signing mechanism |
+| A5 | For planning, assume that the AI output-use rights the project needs are available. Recorded as an **owner assumption**, not as a verified conclusion on copyright or exclusivity | §1 item 6, §7 L1 | verification and legal review (Q-L2, RD-007 Q31) remain open |
+| A7 | Proceed on the working assumption that patch 0029 is eligible for relicensing if it contains no original textures and no upstream code; verify the actual contents; escalate protected expression or unresolved upstream obligations | verified in the [register §8](patch-provenance-register.md#8-a7-verification-classic-vk-0029-and-0028): only `CustomInfoTuning.cpp` qualifies. The `CustomInfo.cpp` hunks keep upstream code and comments, and the tuning tables carry upstream-curated identifier lists, so they stay `GPL-2.0-only` | escalated to the lead: retained upstream expression; GATE-05 treatment of the identifier lists |
+| A8 | Approved: `CC0-1.0` exception for eligible original test fixtures; a separate trademark policy after the project-name review | §2, §5 | `REUSE.toml` fixture entries when fixtures are added; the trademark policy waits for RD-007 Q12 |
+
+A6 (commissioning the legal review) was not part of the decision and remains a manual owner action (§8).
 
 ## 1. Constraints applied to every option
 
@@ -15,7 +31,7 @@
 3. **No revocation.** A licence that has been granted (including the MIT grant on three published RTGL1 shader files) stays granted. Options only *add* licences.
 4. **No commercial-use restriction.** Every option is a free-software or free-culture licence.
 5. **No relicensing of upstream material, no history rewrite.** Upstream notices stay verbatim (ADR-0006 rule 3).
-6. **Rights must be shown before they are offered.** An additional licence is offered only for material the owner demonstrably controls. Today every commit is authored by the owner's account, mostly with AI assistance; the extent of copyright in AI-assisted output is open (audit Q-L2), so an additional offer is a permission "to the extent the owner holds rights", never a warranty.
+6. **Rights must be shown before they are offered.** (Owner assumption A5, for planning only: the needed AI output-use rights are available. This is not a verified conclusion.) An additional licence is offered only for material the owner demonstrably controls. Today every commit is authored by the owner's account, mostly with AI assistance; the extent of copyright in AI-assisted output is open (audit Q-L2), so an additional offer is a permission "to the extent the owner holds rights", never a warranty.
 
 ## 2. Per-component recommendation
 
@@ -48,7 +64,7 @@
 ### 3.1 GPL-2.0-or-later for eligible engine-side additions
 
 - **Allowed:** yes, for material the owner controls. GPL-2.0-or-later combines with the GPL-2.0-only engine under version 2, so the combined work is unaffected.
-- **Eligible:** only new, stand-alone SSTRE files with no substantial upstream text ([register](patch-provenance-register.md) "candidate" rows): classic-vk `RTGL1Loader` (0012, 0022), `CustomInfoTuning.cpp` (0028, 0029, subject to the check noted in the register), SSTRE tuning data (0028, 0031, 0032, 0035, 0039), rtgl1 `Ktx2Reader`, its generator and tests (0002, 0005), and SSTRE-Engine `tools/`.
+- **Eligible:** only new, stand-alone SSTRE files with no substantial upstream text ([register](patch-provenance-register.md) "candidate" rows): classic-vk `RTGL1Loader` (0012, 0022), `CustomInfoTuning.cpp` (0028, 0029, subject to the check noted in the register), SSTRE tuning data (0031, 0032, 0035, 0039; not the migrated tables in 0028 and 0029, see register §8), rtgl1 `Ktx2Reader`, its generator and tests (0002, 0005), and SSTRE-Engine `tools/`.
 - **Not eligible:** ported code (P), migrated upstream data (DATA-mig), vendored, backported and generated material, and SSTRE hunks inside upstream files (they cannot be used without the GPL-2.0-only file).
 - **Mechanics:** a reviewed patch that changes the SPDX line of the eligible files from `GPL-2.0-only` to `GPL-2.0-or-later` (no history rewrite; the older published versions stay `GPL-2.0-only`); `LICENSES/GPL-2.0-or-later.txt`; `REUSE.toml` and register updated.
 - **Benefit:** moderate. It matters only if SSTRE wants to reuse these files in GPLv3 tools, or if a future GPL version is needed.
@@ -89,25 +105,25 @@ ADR-0006 adopted the DCO and rejected a CLA for the initial phase. CONTRIBUTING 
 
 ### 4.3 Recommendation
 
-1. **Now: option C.** Keep the DCO and add a short, public licence statement in CONTRIBUTING and the PR template: "In addition to the repository licence, I license my contribution under <list>". It is a choice the contributor makes per contribution, not a transfer.
-2. **Later, only if needed: option D** with a public outbound-licence promise: contributions are always also published under the licence of the repository they were made to, any relicensing uses only free-software or free-culture licences approved by the FSF or OSI (or Creative Commons for documentation), no commercial-use restriction, and the grant is non-exclusive and irrevocable. Draft term sheet in §4.5.
-3. **Never option E.**
+The original recommendation was option C now and option D only if needed. **Owner decision A4 (2026-11-30) selects option D now:** a non-exclusive CLA that grants relicensing and commercial-licensing rights, while contributors keep ownership and every contribution stays publicly available under the copyleft licence of its repository. The [CLA draft](cla-draft.md) is prepared for owner and legal review and is **not adopted** (GATE-06). Until adoption, external contributions are accepted under the DCO and the repository licence only (inbound = outbound). Option E (assignment) is excluded.
+
+To weigh in the review: a commercial-licensing right lets the owner also license contributions on non-copyleft terms. The public copyleft promise keeps them free for everyone, but some contributors see such asymmetric CLAs as a reason not to contribute (risk L7). In SSTRE-Engine the right covers only the contribution itself; the combined engine contains third-party GPL-2.0-only code that no CLA can relicense.
 
 ### 4.4 Existing contributions and owner and agent commits
 
 - Every existing commit is authored by the owner's account. No third-party contribution exists on `main`. **No retroactive consent is claimed or needed for third parties.** If a third-party contribution arrives before option C or D is adopted, it stays under the repository licence only; it can be covered later only by that contributor's explicit written opt-in, recorded per commit.
-- Whether the owner should sign off agent-prepared commits himself, or whether the DCO rule in CONTRIBUTING should be scoped to external contributors, is an owner decision with a legal question behind it (Q-L1). Agents still never add `Signed-off-by`.
+- **Owner decision A2:** the DCO requirement applies to external contributors. Commits that agents prepare under the owner's account carry no `Signed-off-by`, and no sign-off is added on anyone's behalf. Their provenance is recorded by the author field, the `Co-Authored-By` trailers and the PR text. The CONTRIBUTING files are updated on branches `lic/dco-scope`.
 - AI assistance stays disclosed through `Co-Authored-By` trailers and the PR text (CONTRIBUTING, upstream contribution policy §5).
 - Contributions to upstream projects (EXT) follow the upstream's terms. Any upstream DCO or CLA needs the owner's own action, recorded in the contribution register; a CLA adopted by SSTRE does not change this.
 
-### 4.5 CLA term sheet (option D, for legal drafting; not a draft agreement)
+### 4.5 CLA term sheet (option D; implemented in the [CLA draft](cla-draft.md))
 
 | Term | Proposal |
 |---|---|
 | Parties | contributor; Handelsonderneming S.D. Broekhoven, trading as ITEagle Europe |
 | Grant | non-exclusive, worldwide, royalty-free, perpetual, irrevocable copyright licence, with the right to sublicense, in the contribution |
 | Patents | patent licence limited to claims infringed by the contribution, with defensive termination (as in Apache-style CLAs) |
-| Outbound promise | the owner always also publishes the contribution under the licence of the repository it was made to; relicensing only to FSF- or OSI-approved free-software licences (Creative Commons BY-SA or CC0 for documentation and data); never under a proprietary or non-commercial licence |
+| Outbound promise | the owner keeps every contribution it distributes publicly available under the licence of the repository it was made to (or a later version that licence permits); public releases are never under a non-commercial or otherwise non-free licence. Per decision A4 the owner may **additionally** license contributions to others on any terms, including commercial terms |
 | Contributor keeps | copyright and the right to use the contribution in any way |
 | Representations | origin and right to submit (as in the DCO); employer permission where relevant; disclosure of AI assistance |
 | Scope | future contributions from the signing date only; no retroactive effect |
@@ -195,28 +211,29 @@ Documentation, after approval of §3.5: `SPDX-License-Identifier: GPL-3.0-only O
 | L4 | A distributed tree or binary lacks modification notices or corresponding source | low (no distribution planned) | medium | release checklist §6.4; F6 backlog item |
 | L5 | DCO rule in CONTRIBUTING not followed for any commit | certain (today) | low while there are no external contributors | owner decision (Q-L1) before accepting external contributions |
 | L6 | Upstream files of undetermined provenance (TFE entities, retail-identical scripts) are reproduced in patch context | medium | medium | existing flagged-file review with 1 line of context (ADR-0008 item 4); RD-007 Q4, Q15 |
-| L7 | A CLA without an outbound promise deters contributors | medium | medium | prefer option C; if D, publish the promise |
+| L7 | A CLA with commercial-licensing rights deters contributors | medium | medium | publish the copyleft-availability promise (CLA draft §5); non-exclusive grant; contributors keep ownership; counsel reviews the wording |
 | L8 | Branding used for unofficial modified builds | low | low to medium | §5 trademark note after the name review |
 
 ## 8. Owner actions and legal review
 
-| # | Action | Who | Blocks |
+| # | Action | State (2026-11-30) | Remaining |
 |---|---|---|---|
-| A1 | Decide the licence of SSTRE hunks in RTGL1 MIT files (recommended: MIT) and the default for new RTGL1 files (§3.2) | owner | correct statement in the engine notices; RTGL1 upstream submissions |
-| A2 | Decide how the DCO applies to owner-account commits prepared by agents (Q-L1) | owner, then legal | accepting external contributions |
-| A3 | Approve or reject the additional offers: `GPL-2.0-or-later` for eligible engine files and `tools/` (§3.1); `CC-BY-SA-4.0` for docs (§3.5); §14 proxy (§2) | owner + legal | the corresponding header patches |
-| A4 | Choose contributor terms: option C now, D later, or keep A (§4) | owner + legal | CONTRIBUTING and PR template update |
-| A5 | Review the AI-provider terms that apply to the project's AI use, for output ownership and any restrictions | owner | Q-L2 |
-| A6 | Commission legal review of Q-L2, Q-L4, Q-L8, Q-L9, Q-L10 and the open RD-007 items Q1 (confirmation of the KTX mitigation), Q3, Q4, Q12 | owner | any binary distribution; GATE-03 |
-| A7 | Confirm the GATE-05 treatment of upstream-public identifiers reproduced in patches (audit F11) | lead, owner | — |
-| A8 | Approve the `CC0-1.0` fixture exception and a `TRADEMARKS.md` after the name review | owner | — |
+| A1 | RTGL1: MIT for changes to MIT files; GPL-2.0-or-later default for new files, MIT on upstream contribution | **decided** (§0) | header and notices changes after GATE-06 legal review |
+| A2 | DCO for agent commits | **decided**: the DCO applies to external contributors | merge the `lic/dco-scope` branches |
+| A3 | Additional licence offers and §14 proxy | **approved as policy** | legal review of separability (Q-L8) and of the proxy wording; then header and `REUSE.toml` patches |
+| A4 | Contributor terms | **decided**: non-exclusive CLA (option D) | owner and legal review of the [CLA draft](cla-draft.md); signing mechanism; adoption decision |
+| A5 | AI-provider terms | **owner assumption** for planning | verification of the applicable terms and legal review (Q-L2) |
+| A6 | Commission legal review of Q-L2, Q-L4, Q-L8, Q-L9, Q-L10 and RD-007 Q1 (KTX mitigation), Q3, Q4, Q12 | **open (manual owner action)** | GATE-06 depends on it; so does any binary distribution (GATE-03) |
+| A7 | Patch 0029 eligibility | **verified** (register §8): only `CustomInfoTuning.cpp` qualifies | lead: GATE-05 decision on the upstream-curated identifier lists in 0028 and 0029 |
+| A8 | Fixture CC0 exception; trademark policy | **approved** | trademark policy after the project-name review (RD-007 Q12) |
 
 ## 9. Roadmap (POC-132)
 
 | Step | Content | Gate |
 |---|---|---|
-| 1 (done in this branch) | audit, provenance register, this decision matrix; compliance branches for SSTRE-Engine, SSTRE-Manifests, SSTRE-AssetCompiler and Remaster-Toolkit | lead review |
-| 2 | owner decisions A1–A4 | owner |
-| 3 | header and `REUSE.toml` patches for approved offers; CONTRIBUTING and PR template (option C) | owner approval + legal review per GATE-06 |
-| 4 | CI: patch notice check, dependency allow-list, change-notice generator, release checklist in the release-engineering track (POC-121) | lead review |
-| 5 | standing: register and audit refreshed on every pin bump and before any release | — |
+| 1 (done) | audit, provenance register, decision matrix; compliance branches for SSTRE-Engine, SSTRE-Manifests, SSTRE-AssetCompiler and Remaster-Toolkit | lead review |
+| 2 (done 2026-11-30) | owner decisions A1–A8 recorded; A7 verification; CLA draft; DCO scoping branches | owner |
+| 3 | legal review of the CLA draft, Q-L2, Q-L4, Q-L8 and the proxy wording (owner action A6) | GATE-06 |
+| 4 | after the review: SPDX and `REUSE.toml` patches for the approved offers (GPL-2.0-or-later files, docs `OR CC-BY-SA-4.0`, the RTGL1 MIT statement); CLA adoption and signing mechanism; CONTRIBUTING and PR template | owner approval + GATE-06 |
+| 5 | CI: patch notice check, dependency allow-list, change-notice generator; release checklist in POC-121 | lead review |
+| 6 | standing: register and audit refreshed on every pin bump and before any release | — |
