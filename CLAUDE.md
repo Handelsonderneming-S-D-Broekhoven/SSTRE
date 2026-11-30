@@ -29,6 +29,6 @@ Follow [docs/policies/model-allocation.md](docs/policies/model-allocation.md). U
 
 - Licensing: GPL-3.0-only (SSTRE, AssetCompiler, Toolkit), GPL-2.0-only (engine), Manifests CC0-1.0 / CC-BY-SA-4.0 ([notices policy](docs/policies/notices-policy.md)). Copyright "Handelsonderneming S.D. Broekhoven, trading as ITEagle Europe".
 - Never add `Signed-off-by` trailers. Never bypass pre-push hooks or CI. Never force-push shared branches.
-- Publication gate GATE-05: no game asset paths, file hashes or texture names in anything public; no game assets, derivatives, model weights or binaries. Level names are allowed.
+- Publication gate GATE-05: no game asset paths, file hashes or texture names in anything public; no game assets, derivatives, model weights or binaries. Level names are allowed. Clarification (owner decision DEC-20261130-03, issue #78): identifiers that are functionally necessary and copied verbatim from public upstream source code may appear in published code and patches, subject to the upstream licence and attribution; paths and hashes taken from local game installations stay forbidden, and no permission to distribute proprietary game assets is granted.
 - Upstream engine history is never pushed; only SSTRE's own patches ([ADR-0008](docs/adr/0008-engine-patch-distribution.md)).
 - Current plan and priorities: [roadmap](docs/roadmap.md) and [backlog](docs/backlog.md).

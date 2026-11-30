@@ -13,7 +13,7 @@ Serious Sam: The First Encounter and The Second Encounter (Classic and HD editio
 
 1. Users supply their own legally acquired installations (for example Steam or GOG). SSTRE tools detect and validate them locally.
 2. No repository, CI job, release, issue attachment or Git LFS store may contain original game assets, extracted assets, generated derivatives of game assets (including AI-upscaled textures and screenshots of restricted content), proprietary SDKs, secrets or model weights.
-3. Manifests may contain *metadata* about assets (stable IDs, archive-relative virtual paths, hashes, dimensions, recipe parameters). **Owner decision, 2026-11-27:** game asset identifiers, paths and hashes may be used locally. They are published only after their provenance has been confirmed and the applicable restrictions have been reviewed (backlog GATE-05).
+3. Manifests may contain *metadata* about assets (stable IDs, archive-relative virtual paths, hashes, dimensions, recipe parameters). **Owner decision, 2026-11-27:** game asset identifiers, paths and hashes may be used locally. They are published only after their provenance has been confirmed and the applicable restrictions have been reviewed (backlog GATE-05). **Clarification, owner decision 2026-11-30 (DEC-20261130-03):** functionally necessary identifiers copied verbatim from public upstream source code may appear in published code and patches, subject to the upstream licence and attribution. Identifiers, paths and hashes extracted from local game installations remain local, and no permission to distribute game assets is granted.
 4. Asset builds run on the user's machine. The project distributes only tooling, recipes and engine code.
 5. CI uses synthetic or properly licensed fixtures only.
 

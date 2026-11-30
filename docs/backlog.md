@@ -62,7 +62,7 @@ Expands the plan's §8 "First POC backlog". Each item lists the open decision(s)
 | GATE-02 | **Decided 2026-11-27:** upstream histories stay local; SSTRE-Engine publishes only own patches against pinned upstream commits (ADR-0008, provisional). Audit done (EXP-004) | ADR-0005, ADR-0006, ADR-0008 | — |
 | GATE-03 | Counsel review of RD-007 Q1 (Apache-2.0 KTX in RTGL1), Q3 (DLSS), Q4 (entity-code provenance), Q6 (local conversion under the EULA/SSA, HD reverse engineering), Q12 (trademark/project name) | RD-007 §16 | any binary release; POC-25 |
 | GATE-04 | Whether to approach the rights holder (Croteam/Devolver) for a license. Consoles stay a research objective (owner, 2026-11-27) | RD-006, ADR-0007 | official console distribution |
-| GATE-05 | Publishing per-asset identifiers, paths and hashes. Owner: local use allowed; publish only after provenance and restrictions are reviewed | ADR-0002, RD-002, RD-007 | committing POC-03/POC-06 output publicly |
+| GATE-05 | Publishing per-asset identifiers, paths and hashes. Owner: local use allowed; publish only after provenance and restrictions are reviewed. Clarification (owner decision DEC-20261130-03, issue #78): identifiers that are functionally necessary and copied verbatim from public upstream source code may appear in published code and patches, subject to the upstream licence and attribution; paths and hashes taken from local game installations stay forbidden, and no permission to distribute proprietary game assets is granted. | ADR-0002, RD-002, RD-007 | committing POC-03/POC-06 output publicly |
 
 ## Priority 2 — integration and decision
 
