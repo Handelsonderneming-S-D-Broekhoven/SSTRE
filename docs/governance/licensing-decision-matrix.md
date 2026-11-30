@@ -215,7 +215,7 @@ Documentation, after approval of §3.5: `SPDX-License-Identifier: GPL-3.0-only O
 
 | Step | Content | Gate |
 |---|---|---|
-| 1 (done in this branch) | audit, provenance register, this decision matrix; compliance branches for SSTRE-Engine and SSTRE-Manifests | lead review |
+| 1 (done in this branch) | audit, provenance register, this decision matrix; compliance branches for SSTRE-Engine, SSTRE-Manifests, SSTRE-AssetCompiler and Remaster-Toolkit | lead review |
 | 2 | owner decisions A1–A4 | owner |
 | 3 | header and `REUSE.toml` patches for approved offers; CONTRIBUTING and PR template (option C) | owner approval + legal review per GATE-06 |
 | 4 | CI: patch notice check, dependency allow-list, change-notice generator, release checklist in the release-engineering track (POC-121) | lead review |
