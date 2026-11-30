@@ -45,8 +45,8 @@ Side exits: `deferred` (to Preview4 or a later stage, with reason), `wont-fix` (
 | [RDF-011](#rdf-011-first-person-weapon-framed-differently-in-rt-weapon-fov-ignored) | First-person weapon framed differently in RT (weapon FOV ignored) | TFE, TSE | RT | engine | S2 | verified | WPN | POC-96 |
 | [RDF-012](#rdf-012-lens-flares-and-light-coronas-missing-in-vulkan-raster) | Lens flares and light coronas missing in Vulkan raster | TSE (TFE to check) | Vulkan raster | engine (inherited from Classic-VK) | S3 | triaged | FXT | POC-83 |
 | [RDF-013](#rdf-013-sunlit-outdoor-scenes-brighter-and-flatter-in-rt-than-in-raster) | Sunlit outdoor scenes brighter and flatter in RT | TSE | RT | engine | S3 | triaged | LIGHT | POC-76 |
-| [RDF-014](#rdf-014-weapon-viewmodel-clips-into-walls-layers-not-separated-framing-too-zoomed-out) | Weapon viewmodel clipping, layering and framing | TFE, TSE [ASM] | to establish | engine | S2 | fix in Preview4 (viewmodel fit), pending owner retest #28 | WPN | POC-96 |
-| [RDF-015](#rdf-015-tse-chainsaw-model-shows-graphical-glitches) | TSE chainsaw model glitches | TSE | to establish | unknown | S3 | fix in Preview4 (viewmodel fit), pending owner retest #31 | WPN | POC-97 |
+| [RDF-014](#rdf-014-weapon-viewmodel-clips-into-walls-layers-not-separated-framing-too-zoomed-out) | Weapon viewmodel clipping, layering and framing | TFE, TSE [ASM] | to establish | engine | S2 | fixed in Preview4/4.1 (viewmodel fit), accepted by owner 2026-11-30 (#28 closed) | WPN | POC-96 |
+| [RDF-015](#rdf-015-tse-chainsaw-model-shows-graphical-glitches) | TSE chainsaw model glitches | TSE | to establish | unknown | S3 | fixed in Preview4/4.1 (viewmodel fit), accepted by owner 2026-11-30 (#31 closed) | WPN | POC-97 |
 | [RDF-016](#rdf-016-ultrawide-aspect-ratios-match-no-aspect-adjuster-window) | Ultrawide aspect ratios match no adjuster window | TFE, TSE | all | engine | S2 | root-caused | WPN | POC-96 |
 | [RDF-017](#rdf-017-hud-scales-by-width-only-and-is-about-134-too-large-on-ultrawide) | HUD scales by width only (1.34× on ultrawide) | TFE, TSE | all | engine | S3 | root-caused | UI1 (follow-up) | POC-87 |
 | [RDF-018](#rdf-018-console-last-lines-overlap-the-corner-logo-in-the-menu-at-1440p) | Console last-lines overlap the menu corner logo at 1440p | TFE, TSE [ASM] | all | engine | S4 | triaged | UI1 (follow-up) | POC-87 |
@@ -54,12 +54,12 @@ Side exits: `deferred` (to Preview4 or a later stage, with reason), `wont-fix` (
 | [RDF-020](#rdf-020-flashlight-hint-shown-in-tfe-rt-although-tfe-has-no-flashlight-binding) | Flashlight hint shown in TFE RT without a binding | TFE | RT | engine | S3 | triaged | engine-other | — |
 | [RDF-021](#rdf-021-blue-light-beam-effect-at-the-end-of-the-tse-3_3-corridor-missing-in-rt) | Blue light-beam effect missing in RT (TSE 3_3) | TSE | RT | engine | S3 | triaged | FXT (R1 proposal) | POC-80 |
 | [RDF-022](#rdf-022-tse-2_1-marker-1-renders-black-in-rt) | TSE `2_1` marker 1 renders black in RT | TSE | RT | engine (RT layer) [ASM] | S2 | new | LIGHT | POC-76 |
-| [RDF-023](#rdf-023-rt-too-dark-during-the-tfe-01-opening-storm) | RT too dark during the TFE 01 opening storm (owner retest of Preview4) | TFE | RT | engine (RT layer) [ASM] | S2 | fixed in 0.1.0-preview4.1, pending owner retest | SKY | POC-127 |
-| [RDF-024](#rdf-024-rt-sky-trailing-and-ghosting-in-tfe-01) | RT sky trailing and ghosting in TFE 01 (owner retest of Preview4) | TFE | RT | engine (RT layer) [ASM] | S3 | fixed in 0.1.0-preview4.1, pending owner retest | SKY | POC-127 |
+| [RDF-023](#rdf-023-rt-too-dark-during-the-tfe-01-opening-storm) | RT too dark during the TFE 01 opening storm (owner retest of Preview4) | TFE | RT | engine (RT layer) [ASM] | S2 | fixed in 0.1.0-preview4.1, accepted by owner 2026-11-30 | SKY | POC-127 |
+| [RDF-024](#rdf-024-rt-sky-trailing-and-ghosting-in-tfe-01) | RT sky trailing and ghosting in TFE 01 (owner retest of Preview4) | TFE | RT | engine (RT layer) [ASM] | S3 | fixed in 0.1.0-preview4.1, accepted by owner 2026-11-30 | SKY | POC-127 |
 | [RDF-025](#rdf-025-rt-brightness-flicker-and-pumping) | RT brightness flicker and pumping (owner retest of Preview4) | TFE (TSE to check) | RT | engine (RT layer) [ASM] | S3 | open (EXP-033, EXP-034: exposure ruled out; owner question open) | LIGHT5 | POC-131 |
-| [RDF-026](#rdf-026-loading-a-savegame-crashes) | Loading a savegame crashes (owner retest of Preview4) | TSE (TFE to check) | RT; other launchers to check | engine | S1 | fixed in 0.1.0-preview4.1, pending owner retest | LOAD | POC-128 |
-| [RDF-027](#rdf-027-saving-impossible-as-shipped-missing-savegame-subfolders) | Saving impossible as shipped: missing savegame subfolders (owner retest of Preview4) | TFE, TSE | all | packaging | S2 | fixed | LOAD (packaging) | POC-130 |
-| [RDF-028](#rdf-028-foliage-and-cut-out-planes-look-wrong) | Foliage and cut-out planes look wrong (owner retest of Preview4) | to establish | to establish | to establish (assets or RT layer) | S3 | F2 + F3 in 4.1; F1 + alpha correction planned for Preview5 | FOL, FOL2, FOL3 | POC-129, POC-137 |
+| [RDF-026](#rdf-026-loading-a-savegame-crashes) | Loading a savegame crashes (owner retest of Preview4) | TSE (TFE to check) | RT; other launchers to check | engine | S1 | fixed in 0.1.0-preview4.1, accepted by owner 2026-11-30 | LOAD | POC-128 |
+| [RDF-027](#rdf-027-saving-impossible-as-shipped-missing-savegame-subfolders) | Saving impossible as shipped: missing savegame subfolders (owner retest of Preview4) | TFE, TSE | all | packaging | S2 | fixed in 0.1.0-preview4.1, accepted by owner 2026-11-30 | LOAD (packaging) | POC-130 |
+| [RDF-028](#rdf-028-foliage-and-cut-out-planes-look-wrong) | Foliage and cut-out planes look wrong (owner retest of Preview4) | to establish | to establish | to establish (assets or RT layer) | S3 | F2 + F3 in 4.1; accepted for this phase by owner 2026-11-30; F1 + alpha ringing correction: FOL3, Preview5; F5 thin-surface lighting: M2 | FOL, FOL2, FOL3 | POC-129, POC-137 |
 | [RDF-029](#rdf-029-rt-visible-sky-ignores-the-se-blending-shade-layer) | RT visible sky ignores the SE blending shade layer (EXP-031) | TFE | RT | engine (RT layer, sky upload) | S3 minor | open; not a Preview4.1 blocker | SKY (follow-up) | POC-127 |
 
 ## Entry template
@@ -382,7 +382,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Regression test | R1 checkpoints with a weapon near a wall (to be added) plus `tse-out-1_3m10`, `tfe-out-06m2` |
 | Performance implications | none expected |
 | Owner track / POC | WPN, POC-96 |
-| Status | **fix in Preview4 (viewmodel fit), pending owner retest #28** (2026-11-29). Preview3 (`m01/integration`, [EXP-028](experiments/EXP-028-preview3-integration.md)) fixed the framing (as RDF-011) but not the RT clipping: owner #28 not accepted, the RT weapon intersects walls at oblique angles (EXP-026b). Preview4 (`m01/preview4`) adds `srt_iViewmodelFit` (default 1): the traced weapon is kept inside `srt_fViewmodelSafeRadius` 0.35 m of the eye, image unchanged. Not covered: enemies/doors closer than the radius (RT first-person layer, EXP-026b phase 2, not in Preview4). |
+| Status | **fixed in 0.1.0-preview4 / 4.1 (viewmodel fit); owner accepted 2026-11-30 (#58), issue #28 closed** (was pending retest 2026-11-29). Preview3 (`m01/integration`, [EXP-028](experiments/EXP-028-preview3-integration.md)) fixed the framing (as RDF-011) but not the RT clipping: owner #28 not accepted, the RT weapon intersects walls at oblique angles (EXP-026b). Preview4 (`m01/preview4`) adds `srt_iViewmodelFit` (default 1): the traced weapon is kept inside `srt_fViewmodelSafeRadius` 0.35 m of the eye, image unchanged. Not covered: enemies/doors closer than the radius (RT first-person layer, EXP-026b phase 2, not in Preview4). |
 | Links | RDF-011, RDF-016 |
 
 ### RDF-015: TSE chainsaw model shows graphical glitches
@@ -403,7 +403,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Regression test | chainsaw first-person checkpoint (to be defined by WPN; harness `-Extra` can select the weapon) |
 | Performance implications | unknown |
 | Owner track / POC | WPN, POC-97 |
-| Status | **fix in Preview4 (viewmodel fit), pending owner retest #31** (2026-11-29). Preview3 ([EXP-028](experiments/EXP-028-preview3-integration.md)): no black bar in RT (WPN `srt_bWeaponNormalsOriented`). Preview4: the chainsaw blade no longer disappears into walls in RT (`srt_iViewmodelFit` 1, EXP-026b). Owner retest of #31 pending. |
+| Status | **fixed in 0.1.0-preview4 / 4.1 (viewmodel fit); owner accepted 2026-11-30 (#58), issue #31 closed** (was pending retest 2026-11-29). Preview3 ([EXP-028](experiments/EXP-028-preview3-integration.md)): no black bar in RT (WPN `srt_bWeaponNormalsOriented`). Preview4: the chainsaw blade no longer disappears into walls in RT (`srt_iViewmodelFit` 1, EXP-026b). |
 | Links | RDF-005 (distinct) |
 
 ### RDF-016: Ultrawide aspect ratios match no aspect adjuster window
@@ -569,7 +569,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Suspected layer | [ASM] exposure adaptation or storm shading in the RT layer. |
 | Confirmed root cause | not yet (observation only) |
 | Owner track / POC | SKY, POC-127 |
-| Status | fixed in 0.1.0-preview4.1 (`srt_iAnimatedBlendMode 1`), pending owner retest (2026-11-30); not closed |
+| Status | fixed in 0.1.0-preview4.1 (`srt_iAnimatedBlendMode 1`), accepted by owner 2026-11-30 (#58) |
 | Links | RDF-001, RDF-013, [#56](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/56) (P3-2), LIGHT3 exposure mode (EXP-020c), FXT2 storm-shade hook (EXP-021b), EXP-031 (draft). Candidate blocker for Preview4.1 |
 
 ### RDF-024: RT sky trailing and ghosting in TFE 01
@@ -589,7 +589,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Confirmed root cause | not yet |
 | Owner track / POC | SKY, POC-127 |
 | Evidence 2026-11-30 | EXP-031 ([PR #95](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/pull/95)): the fix is the setting `srt_iSkyLayerOrder 1` in 0.1.0-preview4.1. RTGL1 upstream candidate (EXP-031): clear the sky albedo before the sky pass. |
-| Status | fixed in 0.1.0-preview4.1 (`srt_iSkyLayerOrder 1`), pending owner retest (2026-11-30); not closed |
+| Status | fixed in 0.1.0-preview4.1 (`srt_iSkyLayerOrder 1`), accepted by owner 2026-11-30 (#58) |
 | Links | RDF-023, RDF-029, EXP-031 |
 
 ### RDF-025: RT brightness flicker and pumping
@@ -607,6 +607,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Severity | S3 |
 | Suspected layer | [ASM] exposure adaptation. |
 | Confirmed root cause | not yet |
+| Owner acceptance 2026-11-30 | Remains open and documented (M0.1 LIGHT6 micro-flicker investigation, EXP-034). Acceptance of 0.1.0-preview4.1 is not evidence that this defect is resolved. |
 | Evidence 2026-11-30 | EXP-033 ([PR #85](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/pull/85)) shows no brightness pumping with a static camera. The barrier fix is FPS-neutral and is not shown to fix the pumping. The motion cases (the owner's reproduction) are blocked by input injection and remain untested. |
 | Evidence 2026-11-30 (EXP-034) | Exposure is ruled out. The main measured effect is an interior settle after movement (RTGL1 temporal accumulation suspected). Rare single-frame events while turning were seen and did not reproduce. This is not yet shown to match the owner's observation (owner question DEC-20261130-07 is open). The RTGL1 histogram barrier correctness fix in Preview4.1 is not an RDF-025 fix. |
 | Owner track / POC | LIGHT5, POC-131 (moved from SKY on 2026-11-30) |
@@ -630,7 +631,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Confirmed root cause | Use-after-free of the RT translucent-brush cache (introduced with the FXT translucent-brush path) after a same-level quickload: the cached scene was kept across the load because the level name did not change, and `SceneBrushes::UploadRasterizedTranslucent` then touched freed brush and animation objects (crash in `CAnimObject::FrameInTime`). Fix: the scene is marked stale when the game stops and is rebuilt on the next `ProcessWorld` (SSRT, TFE and TSE). Verified by crash-dump stack and source; runtime repro with the shipped DLL, no crash with the fix. |
 | Evidence 2026-11-30 | Runtime validation: with the DLL as shipped in Preview4 the crash reproduced in TSE RT and TSE-Classic RT; with the fix it did not. Vulkan is unaffected. TFE did not reproduce. Per-asset evidence stays local. |
 | Owner track / POC | LOAD, POC-128 |
-| Status | fixed in 0.1.0-preview4.1, pending owner retest (2026-11-30); not closed |
+| Status | fixed in 0.1.0-preview4.1, accepted by owner 2026-11-30 (#58) |
 | Links | Candidate blocker for Preview4.1. RDF-027 is the separate packaging cause of failed saving |
 
 ### RDF-027: Saving impossible as shipped: missing savegame subfolders
@@ -649,7 +650,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Suspected layer | packaging (build assembly script). |
 | Confirmed root cause | yes: missing subfolders. Hotfixed in the Preview4 folder (empty folders only) and fixed in the assembly script for Preview4.1. |
 | Owner track / POC | LOAD (packaging), POC-130 |
-| Status | fixed (2026-11-30) |
+| Status | fixed in 0.1.0-preview4.1 (assembly script), accepted by owner 2026-11-30 (#58) |
 | Links | RDF-026, POC-130 |
 
 ### RDF-028: Foliage and cut-out planes look wrong
@@ -671,7 +672,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Owner track / POC | FOL, FOL2, POC-129 |
 | Decision 2026-11-30 (second) | DEC-20261130-05 = B: the colour-only ringing clamp F3 stays in 4.1; a conservative alpha-channel ringing correction goes to Preview5, with a pack rebuild and an A/B of cut-out coverage and performance. DEC-20261130-06 = A: F1 footprint-matched alpha-test LOD goes to Preview5 (track FOL3, POC-137), validated independently and together with the alpha correction. F5 thin-surface lighting stays planned for M2. |
 | Evidence 2026-11-30 | EXP-032b ([PR #96](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/pull/96)): F2 (`srt_iAlphaTestMode 1`) and F3 (colour ringing clamp) are in 0.1.0-preview4.1 with a small visible gain. |
-| Status | F2 + F3 in 0.1.0-preview4.1, pending owner retest; F1 + alpha correction planned for Preview5 |
+| Status | F2 + F3 in 0.1.0-preview4.1; accepted for this phase by owner 2026-11-30 (#58: vegetation is not a blocker for M0.1 or M1); remaining alpha-channel ringing and footprint-matched alpha-test LOD (F1): separate FOL3 track for Preview5 (POC-137); thin-surface lighting (F5): M2 |
 | Links | POC-123, POC-137, EXP-032, EXP-032b |
 
 ### RDF-029: RT visible sky ignores the SE blending shade layer
