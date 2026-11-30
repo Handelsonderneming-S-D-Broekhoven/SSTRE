@@ -6,7 +6,7 @@
 | Stage | research (staged testing, owner issue #26) |
 | Work package | POC-129 (RDF-028) |
 | Links | RDF-028, POC-123 (mixed atlases), EXP-023 (A3 effect-safe recipes), EXP-021 (FXT translucency) |
-| Status | **Draft.** Static audit done; runtime A/B see §4. No engine, RTGL1 or toolkit code changed |
+| Status | **Final (research).** Static audit and runtime A/B done (§4). No engine, RTGL1 or toolkit code changed |
 | Date | 2026-11-30 |
 
 Evidence labels as in the [README](./README.md). Per-texture tables, captures and crops are local only (GATE-05); this report names level names, classes and engine identifiers only.
@@ -65,11 +65,28 @@ Consequences:
 
 ## 4. Runtime A/B
 
-RUNTIME-PLACEHOLDER
+Setup [EXP]: preview4 binaries and shaders, level 1_1 (Second Encounter, marker 1, vegetation view) and level 01 (First Encounter, marker 1, temple view); SSTRE textures (enh) vs Classic textures (orig) x RT vs Vulkan raster; 2 frames each, cvars reset before every run (`reset-cvars.ps1`), GPU lock, watchdog. Local sheets: `G:\sstre-tmpol\sheetsol-{tse,tfe}-m1-p4{enh,orig}-api{2,1}.png` (api 2 = RT, api 1 = Vulkan). One frame per configuration, so the numbers are indicative, not statistical.
+
+Measured on the 1_1 vegetation view (frame area without HUD, luma-normalised):
+
+| Comparison | Mean abs difference | Reading |
+|---|---|---|
+| Vulkan: SSTRE vs Classic textures | 0.05 | textures alone change foliage little |
+| RT: SSTRE vs Classic textures | 0.17 | |
+| Classic textures: RT vs Vulkan | 0.50 | renderer dominates |
+| SSTRE textures: RT vs Vulkan | 0.58 | |
+
+Pixels darker than 30/255: Vulkan 11-12 % (both texture sets); RT 50 % (Classic) and 56 % (SSTRE). Edge energy: RT 0.137-0.138 for both texture sets vs Vulkan 0.088 (SSTRE) and 0.103 (Classic). By eye: the dark canopy undersides, ragged leaf silhouettes and dark vines appear with **Classic textures under RT as well**; SSTRE textures add a slightly more painterly, sharpened leaf look in both renderers. The First Encounter temple view contains almost no foliage and shows no cut-out difference. The RT frame is also darker overall (lighting model), which inflates the dark fraction; the sheets show the dark leaf cards are the same structures.
 
 ## 5. Classification
 
-CLASS-PLACEHOLDER
+| Symptom | Cause | Evidence |
+|---|---|---|
+| Dark undersides, dark vines, ragged canopy silhouette (main) | **RT renderer**: any-hit at base mip with colour-weighted threshold, single-plane leaf cards without transmission | present with Classic textures under RT (§4), absent in Vulkan on both texture sets; source analysis and jitter model (§3.2) |
+| Painterly or over-sharpened leaf colour (secondary) | **Asset**: SR colour ringing at leaf edges (halo fraction 7-23 %) | A3 audit; small Vulkan enh-vs-orig difference (0.05) |
+| Lost or thinned cut-out, black fringes, mip alpha loss | **Not a cause**: coverage, mips and BC7 alpha preserved, fewer dark fringes than Classic | §3.1 |
+
+Main cause confirmed (RT renderer); secondary cause confirmed (asset ringing, minor). The A/B is single-frame, so the frequency of sparkle in motion is supported by the model, not measured.
 
 ## 6. Proposed universal fixes
 
@@ -87,4 +104,4 @@ Rejected: per-texture alpha-test overrides (`alpha_test` lists) for foliage; rai
 
 ## 7. RDF-028 update (proposal)
 
-RDF-PLACEHOLDER
+RDF-028: status **confirmed, renderer-side primary, asset-side secondary**. Owner: RT (any-hit rule and leaf-card lighting); A3 for the ringing clamp. Fix proposals F1-F5 (§6); F2 and F3 await an owner decision and are **not implemented**. Status: Draft -> Triaged.
