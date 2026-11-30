@@ -10,6 +10,8 @@ Origin of the M3-before-M2 order: owner [issue #22](https://github.com/Handelson
 
 Parallel track: the MSDF font track (POC-88, origin owner [issue #21](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/21)) runs in parallel with M1. It blocks neither Preview3, which ships with the original bitmap fonts, nor the start of M1. Its GPU validation follows the GPU-lock and quiet-mode rules and never runs during benchmark campaigns.
 
+Parallel track: licensing and IP governance (POC-132, track LIC, origin owner [issue #78](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/78)) is static documentation and compliance work. It blocks no preview or milestone. Licence changes and contributor-agreement options wait for owner approval and legal review (GATE-06).
+
 The owner's evening directive of 2026-11-28, issued after testing preview2, inserted stage M0.1 and superseded the stage order of the earlier 2026-11-28 directive ("Demonstration Build → Performance Optimization → …"); all other rules of that directive stay in force. Full M1 optimization does not start until Preview3 (or Preview4) is validated and committed. Profiling infrastructure (for example harness v2, POC-33) may continue in parallel, and performance observations made during M0.1 are recorded for [RD-014](research/RD-014-rt-performance.md). CPU-only research, asset processing and tooling may run in parallel with any stage if they do not disturb measurements (GPU lock and quiet mode). The earlier directive's "Phase 1" is stage M1, its "Phase 2" is M2 + M3 (now in the order M3, then M2), and its "Phase 3" is M4 + M5.
 
 | Stage | Objective | Entry criteria | Exit criteria (measurable) | Work packages | Status |
