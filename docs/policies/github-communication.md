@@ -84,7 +84,7 @@ Unless the owner explicitly asks for immediate intervention: let short operation
 
 ## 7. Team-to-owner communication
 
-The team opens or updates an issue (label `decision-required`) when an architectural decision needs owner input, several substantially different approaches exist, a roadmap objective looks infeasible, a licensing or distribution decision is needed, or a significant feature, performance or compatibility trade-off needs a strategic call. A decision request states: context, options, pros and cons, estimated complexity, performance and compatibility implications, the recommended option, and the consequence of postponing. Independent work continues while the decision is pending.
+The team opens or updates an issue (label `decision-required`) when an architectural decision needs owner input, several substantially different approaches exist, a roadmap objective looks infeasible, a licensing or distribution decision is needed, or a significant feature, performance or compatibility trade-off needs a strategic call. A decision request states: context, options, pros and cons, estimated complexity, performance and compatibility implications, the recommended option, and the consequence of postponing. Independent work continues while the decision is pending. Decision requests are never blocking prompts: they go through the GitHub decision queue described in [non-blocking-owner-interaction.md](non-blocking-owner-interaction.md), which parks only the affected task.
 
 ## 8. Persistence
 
