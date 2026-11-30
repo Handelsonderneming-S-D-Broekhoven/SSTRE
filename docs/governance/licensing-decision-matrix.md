@@ -24,6 +24,15 @@ Relayed by the lead. These are policy decisions and planning approvals. Substant
 
 A6 (commissioning the legal review) was not part of the decision and remains a manual owner action (§8).
 
+Follow-up owner decisions on the escalations (issue #78, decision queue DEC-20261130-02 and -03):
+
+| ID | Decision (summary of the owner's text) | Effect |
+|---|---|---|
+| DEC-20261130-02 | Option A approved: the upstream-derived tuning tables and the upstream expression in patches 0028 and 0029 stay `GPL-2.0-only` with appropriate upstream attribution. Only eligible original additions, including `CustomInfoTuning.cpp` subject to provenance verification, remain candidates for additional licence offers after GATE-06 | register §8 closed for 0028/0029; §3.1 eligibility list unchanged |
+| DEC-20261130-03 | Option A approved: GATE-05 is clarified to permit functionally necessary identifiers copied verbatim from public upstream source, subject to the upstream licence and attribution requirements. Paths and hashes extracted from local game installations remain forbidden. No permission to distribute proprietary game assets is granted | §5 item 2; the GATE-05 wording is changed on its own branch (`lic/gate05-clarify`) |
+
+Neither decision authorises substantive relicensing. The existing legal and release gates stay in force.
+
 ## 1. Constraints applied to every option
 
 1. **Strong copyleft first** for original project software, while keeping upstream compatibility and future relicensing options where the rights can be shown.
@@ -133,7 +142,7 @@ To weigh in the review: a commercial-licensing right lets the owner also license
 ## 5. Third-party game assets and project branding
 
 1. No game assets, extracted or converted assets, AI derivatives of them, screenshots of restricted content, or model weights in any repository, issue, release or artefact (ADR-0006 rule 4, CONTRIBUTING).
-2. Asset identifiers, paths and hashes stay local until reviewed (GATE-05). Identifiers that upstream projects already publish in their source code still need an explicit lead decision before SSTRE reproduces them (audit F11).
+2. Asset identifiers, paths and hashes taken from local game installations stay local (GATE-05). Per owner decision DEC-20261130-03, identifiers that are **functionally necessary** and copied **verbatim from public upstream source code** may appear in published patches, subject to the upstream licence and attribution (audit F11). This grants no permission to distribute game assets.
 3. The code and data licences of SSTRE cover only SSTRE's own contributions. They grant no rights in Serious Sam content, names or marks.
 4. **Project branding** (the SSTRE name and any future logo) belongs to the owner and is not licensed by GPL, CC or CC0. Proposal: a short `TRADEMARKS.md` in the umbrella stating that the name and logo may be used to refer to the project, but not to imply endorsement or for modified builds presented as official, with the existing non-affiliation disclaimer. This waits for the trademark review of the project name (RD-007 Q12).
 5. No Croteam or Devolver logos, key art or official logotypes (RD-007 §7.5).
@@ -224,7 +233,7 @@ Documentation, after approval of §3.5: `SPDX-License-Identifier: GPL-3.0-only O
 | A4 | Contributor terms | **decided**: non-exclusive CLA (option D) | owner and legal review of the [CLA draft](cla-draft.md); signing mechanism; adoption decision |
 | A5 | AI-provider terms | **owner assumption** for planning | verification of the applicable terms and legal review (Q-L2) |
 | A6 | Commission legal review of Q-L2, Q-L4, Q-L8, Q-L9, Q-L10 and RD-007 Q1 (KTX mitigation), Q3, Q4, Q12 | **open (manual owner action)** | GATE-06 depends on it; so does any binary distribution (GATE-03) |
-| A7 | Patch 0029 eligibility | **verified** (register §8): only `CustomInfoTuning.cpp` qualifies | lead: GATE-05 decision on the upstream-curated identifier lists in 0028 and 0029 |
+| A7 | Patch 0029 eligibility | **verified and decided** (register §8; DEC-20261130-02, -03): only `CustomInfoTuning.cpp` qualifies; the tables and upstream expression stay `GPL-2.0-only` with attribution; their identifiers are permitted under the clarified GATE-05 | provenance verification of `CustomInfoTuning.cpp` before any offer (after GATE-06) |
 | A8 | Fixture CC0 exception; trademark policy | **approved** | trademark policy after the project-name review (RD-007 Q12) |
 
 ## 9. Roadmap (POC-132)

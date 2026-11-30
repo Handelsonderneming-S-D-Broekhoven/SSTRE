@@ -138,7 +138,7 @@ When built from the series, the RTGL1 library contains `GPL-2.0-only` SSTRE file
 |---|---|---|
 | Original documentation | umbrella `GPL-3.0-only`; Manifests docs `CC-BY-SA-4.0`; engine docs `GPL-2.0-only` | alternative docs licence: decision matrix §3.5 |
 | Game assets and derivatives | never committed or distributed (ADR-0002, ADR-0006 rule 4) | user-side processing is a project policy, not a clearance (RD-007 Q6) |
-| Asset identifiers, paths, hashes | local only until reviewed (GATE-05) | F11 for identifiers that upstream already publishes in source code |
+| Asset identifiers, paths, hashes | local only until reviewed (GATE-05) | identifiers copied verbatim from public upstream source are permitted when functionally necessary (owner decision DEC-20261130-03); F11 |
 | Project name and marks | "SSTRE"; disclaimer required; no Croteam/Devolver logos | trademark review pending (RD-007 Q12). Project branding (own logo, name) is owned by the owner and is **not** licensed by the code licences; decision matrix §5 |
 | AI model weights | user-downloaded, pinned by hash, never redistributed | RD-007 §8, Q29 |
 
