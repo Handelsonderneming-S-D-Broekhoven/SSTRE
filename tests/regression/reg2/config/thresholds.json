@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "note": "Values marked source=ADR-0010 are fixed by the accepted ADR. Image minimums are measured starting points (see image.source): they only control what is FLAGGED FOR REVIEW and are replaced per sequence once same-build repeats exist.",
+  "perf": {
+    "source": "ADR-0010 section 2 (RD-008 section 8.4)",
+    "floor_rel": 0.01,
+    "k_sigma": 3.0,
+    "cv_valid": 0.03,
+    "min_runs_firm": 5,
+    "min_runs_provisional": 3,
+    "clear_factor": 2.0,
+    "max_invalid_share": 0.4,
+    "assumed_false_flag_rate": 0.003,
+    "assumed_false_flag_rate_source": "simulation (reg2 synthetic, 4000 trials per cell, Gaussian runs, CV 0.5-3 %, n 3-10): measured 0-0.13 %; 0.3 % kept as a conservative bound until real run-to-run data exist"
+  },
+  "target": {
+    "source": "ADR-0010 P1 (owner decision)",
+    "target_geomean_fps": 100.0,
+    "low1_floor_fps": 60.0
+  },
+  "image": {
+    "source": "first calibration from measured same-build noise (local LIGHT6 static captures: TSE 1_2, 2 runs x 22 frames, 320x180, live world, frames ~40 apart); frozen deterministic checkpoints should show much less noise and get tighter minimums after their own same-build repeat; temporal values are indicative only (frames were not consecutive)",
+    "k_floor": 2.0,
+    "metrics": {
+      "region_luma_ev_max": {
+        "abs_min": 0.15,
+        "unit": "EV",
+        "desc": "largest absolute per-region mean-luminance change (4x4 grid, linear light)"
+      },
+      "global_luma_ev": {
+        "abs_min": 0.05,
+        "unit": "EV",
+        "desc": "absolute whole-frame mean-luminance change (exposure/brightness drift)"
+      },
+      "one_minus_ssim": {
+        "abs_min": 0.04,
+        "unit": "1-SSIM",
+        "desc": "1 - mean SSIM of luma (7x7 window)"
+      },
+      "ssim_region_min_loss": {
+        "abs_min": 0.1,
+        "unit": "1-SSIM",
+        "desc": "1 - worst regional SSIM (4x4 grid)"
+      },
+      "pct_pixels_changed": {
+        "abs_min": 6.0,
+        "unit": "percent",
+        "desc": "share of pixels whose sRGB luma differs by more than 8/255"
+      },
+      "flicker_events_per_100f": {
+        "abs_min": 8.0,
+        "unit": "events",
+        "desc": "micro-flicker events at 0.02 EV per 100 unique frames (static camera)"
+      },
+      "step_p99_ev": {
+        "abs_min": 0.08,
+        "unit": "EV",
+        "desc": "99th percentile of frame-to-frame global luma step (static camera)"
+      },
+      "temporal_diff_p95": {
+        "abs_min": 0.005,
+        "unit": "linear luma",
+        "desc": "95th percentile of frame-to-frame mean absolute luma difference (static camera)"
+      },
+      "ghost_lag_fraction": {
+        "abs_min": 0.1,
+        "unit": "fraction",
+        "desc": "share of frames whose best match in the reference sequence is an earlier frame (temporal lag)"
+      }
+    },
+    "gross_factor": 5.0
+  }
+}

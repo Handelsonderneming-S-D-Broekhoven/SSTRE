@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/tests/regression/reg2/schemas/sequence.schema.json",
+  "title": "SSTRE REG2 deterministic camera/checkpoint sequence",
+  "description": "Declarative sequence for the deterministic input test hook (engine branch m01/testhook, dev/test builds only): a camera path with marks, a capture schedule and a determinism requirement. compile_sequence() turns it into the hook JSON-lines script (ops wait, turn, move, button, mark, pause, stop) plus a capture schedule for the sampler. Synthetic ids only; level paths are the game level names.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "id", "version", "game", "level", "mode", "steps"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "kind": { "const": "sstre-sequence" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "version": { "type": "integer", "minimum": 1, "description": "Bumped on any change of steps/captures; results are only comparable within one version." },
+    "description": { "type": "string" },
+    "game": { "enum": ["TFE", "TSE"] },
+    "level": { "type": "string", "pattern": "^Levels\\\\[A-Za-z0-9_\\\\]+\\.wld$" },
+    "start": { "type": "object", "additionalProperties": false,
+      "properties": { "player_marker": { "type": "boolean", "description": "Start from a player marker/autosave so game time runs (a level start without one sits in NETRICSA and game time does not run: LIGHT6 pitfall)." },
+                      "send_esc_after_start_s": { "type": "number", "minimum": 0 } } },
+    "mode": { "enum": ["static-camera", "moving-camera", "checkpoints"] },
+    "warmup_s": { "type": "number", "minimum": 0, "description": "Game seconds before the first capture (temporal accumulation, shader/pipeline warm-up, exposure settling). Captures inside the warm-up are never evaluated." },
+    "exposure": { "type": "object", "additionalProperties": false, "required": ["fixed"],
+      "properties": { "fixed": { "type": "boolean" }, "note": { "type": "string" } },
+      "description": "Image comparisons require fixed exposure (ADR-0010 section 4); otherwise they are inconclusive (EXPOSURE-NOT-FIXED)." },
+    "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } },
+    "captures": { "type": "array", "items": { "$ref": "#/$defs/capture" } },
+    "determinism": { "type": "object", "additionalProperties": false,
+      "properties": { "replays": { "type": "integer", "minimum": 1, "maximum": 5 },
+                      "pos_tolerance": { "type": "number", "minimum": 0 }, "heading_tolerance_deg": { "type": "number", "minimum": 0 } } }
+  },
+  "$defs": {
+    "markId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$" },
+    "step": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["op", "sec"], "properties": { "op": { "const": "wait" }, "sec": { "type": "number", "exclusiveMinimum": 0, "maximum": 600 } } },
+        { "type": "object", "additionalProperties": false, "required": ["op"], "properties": { "op": { "const": "turn" }, "yaw": { "type": "number", "minimum": -360, "maximum": 360 }, "pitch": { "type": "number", "minimum": -180, "maximum": 180 } } },
+        { "type": "object", "additionalProperties": false, "required": ["op"], "properties": { "op": { "const": "move" }, "fwd": { "type": "number", "minimum": -1, "maximum": 1 }, "strafe": { "type": "number", "minimum": -1, "maximum": 1 }, "up": { "type": "number", "minimum": -1, "maximum": 1 } } },
+        { "type": "object", "additionalProperties": false, "required": ["op", "name", "state"], "properties": { "op": { "const": "button" }, "name": { "enum": ["fire", "reload", "use", "walk", "weapon_next", "weapon_prev", "crouch", "jump"] }, "state": { "enum": [0, 1] } } },
+        { "type": "object", "additionalProperties": false, "required": ["op", "id"], "properties": { "op": { "const": "mark" }, "id": { "$ref": "#/$defs/markId" } } },
+        { "type": "object", "additionalProperties": false, "required": ["op", "sec"], "properties": { "op": { "const": "pause" }, "sec": { "type": "number", "exclusiveMinimum": 0, "maximum": 60 } } }
+      ]
+    },
+    "capture": {
+      "type": "object", "additionalProperties": false, "required": ["id", "at_mark"],
+      "properties": { "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$" }, "at_mark": { "$ref": "#/$defs/markId" },
+                      "count": { "type": "integer", "minimum": 1, "maximum": 2000 }, "interval_ms": { "type": "number", "minimum": 0 },
+                      "freeze": { "type": "boolean", "description": "Frozen-checkpoint variant: the capture is taken during a pause op (frozen world, renderer keeps presenting) that the author places right after the mark in steps; validated by check_semantics." } }
+    }
+  }
+}

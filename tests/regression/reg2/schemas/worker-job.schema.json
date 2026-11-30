@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/tests/regression/reg2/schemas/worker-job.schema.json",
+  "title": "SSTRE REG2 worker job",
+  "description": "Job description for a local CPU/headless worker: job in, run-result out (run-result.schema.json). File based, no network, no GPU, no game launch. Inputs are named roots configured on the worker plus relative paths; a job can never name an absolute path, a parent directory or a command line.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "job_id", "job_type", "inputs", "submitted_utc", "submitted_by"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "kind": { "const": "sstre-worker-job" },
+    "job_id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,80}$" },
+    "job_type": { "enum": ["image-compare", "temporal-analyze", "threshold-eval", "ref-verify", "stage-plan"] },
+    "requires": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "gpu": { "type": "boolean", "default": false, "description": "Always false for workers; true is rejected (REJECTED-GPU)." },
+        "os": { "type": "array", "items": { "enum": ["windows", "linux", "macos"] } },
+        "packages": { "type": "array", "items": { "enum": ["numpy", "pillow", "jsonschema"] } }
+      }
+    },
+    "inputs": {
+      "type": "object", "additionalProperties": false, "required": ["root", "items"],
+      "properties": {
+        "root": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$", "description": "Name of an input root configured on the worker (never a path)." },
+        "items": { "type": "array", "minItems": 1, "maxItems": 64,
+          "items": { "type": "object", "additionalProperties": false, "required": ["role", "rel_path"],
+            "properties": { "role": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$" },
+                            "rel_path": { "type": "string", "maxLength": 240 },
+                            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "Optional integrity check for a file input." } } } }
+      }
+    },
+    "params": { "type": "object", "description": "Type-specific scalar parameters (see worker.py JOB_TYPES). No free-form commands." },
+    "limits": { "type": "object", "additionalProperties": false,
+      "properties": { "timeout_s": { "type": "number", "minimum": 1, "maximum": 3600 }, "max_output_mb": { "type": "number", "minimum": 0.1, "maximum": 256 } } },
+    "submitted_utc": { "type": "string" },
+    "submitted_by": { "type": "string", "description": "Track or tool name, informational." }
+  }
+}

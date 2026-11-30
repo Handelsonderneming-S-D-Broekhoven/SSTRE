@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/tests/regression/reg2/schemas/run-result.schema.json",
+  "title": "SSTRE REG2 run result",
+  "description": "One document per invocation of a REG test run, a harness v2 cell batch or a worker job. Carries per-run provenance and per-cell verdicts. Local files; anything published carries numbers and synthetic ids only (GATE-05): no asset names, no file hashes of game data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "run_id", "producer", "started_utc", "subject", "environment", "isolation", "cells", "summary"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "kind": { "const": "sstre-run-result" },
+    "run_id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,80}$" },
+    "producer": {
+      "type": "object", "additionalProperties": false, "required": ["name", "version"],
+      "properties": {
+        "name": { "enum": ["reg-run", "harness-v2", "reg2-worker", "reg2-cli", "other"] },
+        "version": { "type": "string" },
+        "track": { "type": "string" },
+        "job_id": { "type": "string" },
+        "worker_id": { "type": "string" }
+      }
+    },
+    "started_utc": { "type": "string" },
+    "finished_utc": { "type": "string" },
+    "subject": {
+      "type": "object", "additionalProperties": false, "required": ["build_label"],
+      "description": "What was tested. Revisions are short git ids; reference_id names a reference manifest (never a path).",
+      "properties": {
+        "build_label": { "type": "string" },
+        "reference_id": { "type": "string" },
+        "reference_manifest_version": { "type": "integer", "minimum": 1 },
+        "engine_rev": { "type": "string" },
+        "rtgl1_rev": { "type": "string" },
+        "game_rev": { "type": "string" },
+        "umbrella_rev": { "type": "string" },
+        "pack_manifest_id": { "type": "string" },
+        "binaries": {
+          "type": "array",
+          "description": "Identity of the SSTRE binaries actually loaded (name + hash). Never game data.",
+          "items": { "type": "object", "additionalProperties": false, "required": ["name", "sha256"],
+            "properties": { "name": { "type": "string" }, "sha256": { "type": "string", "pattern": "^[0-9a-fA-F]{32,64}$" } } }
+        },
+        "overlay": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "environment": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "os": { "type": "string" },
+        "cpu": { "type": "string" },
+        "ram_gb": { "type": "number" },
+        "gpu": { "type": "object", "additionalProperties": false,
+          "properties": { "name": { "type": "string" }, "driver": { "type": "string" }, "vram_mib": { "type": "number" } } },
+        "display": { "type": "object", "additionalProperties": false,
+          "properties": { "client": { "type": "string", "pattern": "^[0-9]+x[0-9]+$" }, "mode": { "type": "string" }, "render_size": { "type": "string" } } },
+        "toolchain": { "type": "object", "additionalProperties": { "type": "string" },
+          "description": "python, powershell, presentmon, compiler, ... (name -> version)" },
+        "profile": { "type": "object", "additionalProperties": false, "required": ["name"],
+          "properties": { "name": { "type": "string" }, "sha256": { "type": "string" }, "version": { "type": "string" } } }
+      }
+    },
+    "config": {
+      "type": "object",
+      "description": "Scene/run configuration. cvars are the ones the run set explicitly; reset_cvars records that the reset-cvars hook ran before the launch.",
+      "properties": {
+        "launcher": { "type": "string" }, "api": { "type": "string" }, "level": { "type": "string" },
+        "mode": { "type": "string" },
+        "scene_mode": { "enum": ["demo", "checkpoint-live", "checkpoint-frozen", "sequence", "static"] },
+        "sequence_id": { "type": "string" }, "sequence_version": { "type": "integer" },
+        "cvars": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean"] } },
+        "reset_cvars": { "type": "boolean" }
+      }
+    },
+    "isolation": {
+      "type": "object", "additionalProperties": false, "required": ["gpu_lock", "watchdog"],
+      "properties": {
+        "gpu_lock": { "type": "boolean" },
+        "quiet": { "type": "boolean" },
+        "watchdog": { "type": "boolean" },
+        "network_off": { "type": "boolean" },
+        "cpu_load_guard": {
+          "type": "object", "additionalProperties": false, "required": ["result"],
+          "properties": {
+            "result": { "enum": ["ok", "violated", "not-measured"] },
+            "foreign_cpu_pct": { "type": "number" }, "foreign_cpu_limit_pct": { "type": "number" },
+            "foreign_gpu_pct": { "type": "number" }, "foreign_gpu_limit_pct": { "type": "number" }
+          }
+        },
+        "warmup": {
+          "type": "object", "additionalProperties": false,
+          "properties": { "runs_discarded": { "type": "integer", "minimum": 0 }, "seconds_discarded": { "type": "number", "minimum": 0 },
+                          "cold_cache_run_recorded": { "type": "boolean" } }
+        }
+      }
+    },
+    "cells": { "type": "array", "items": { "$ref": "#/$defs/cell" } },
+    "summary": {
+      "type": "object", "additionalProperties": false, "required": ["counts", "exit"],
+      "properties": {
+        "counts": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+        "exit": { "enum": ["ok", "fail", "flagged", "inconclusive"],
+                  "description": "Worst status: fail > flagged > inconclusive > ok. Only 'fail' (an assertion) may block; flagged and inconclusive are for review." }
+      }
+    }
+  },
+  "$defs": {
+    "status": { "enum": ["pass", "fail", "flagged", "inconclusive", "skipped", "reused"] },
+    "reasonCode": { "type": "string", "pattern": "^[A-Z][A-Z0-9-]{2,48}$" },
+    "cell": {
+      "type": "object", "additionalProperties": false, "required": ["id", "class", "status"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "test": { "type": "string" },
+        "class": { "enum": ["assertion", "heuristic", "measurement"],
+                   "description": "assertion = deterministic condition (may fail); heuristic/measurement = statistic compared with a threshold (may only be flagged)." },
+        "status": { "$ref": "#/$defs/status" },
+        "expected": { "enum": ["pass", "fail"] },
+        "run_validity": { "enum": ["valid", "invalid"] },
+        "reasons": { "type": "array", "items": { "$ref": "#/$defs/reasonCode" } },
+        "confidence": { "enum": ["firm", "provisional", "marginal"] },
+        "needs_confirmation": { "type": "boolean" },
+        "reused_from": { "type": "string" },
+        "metrics": { "type": "object", "additionalProperties": { "type": ["number", "string", "boolean", "null"] } },
+        "threshold": { "type": "object", "additionalProperties": { "type": ["number", "string", "boolean", "null"] } },
+        "evidence": { "type": "array", "items": { "type": "string" } },
+        "note": { "type": "string" }
+      }
+    }
+  }
+}

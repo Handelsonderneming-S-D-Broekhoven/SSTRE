@@ -1,0 +1,18 @@
+{
+  "schema_version": 1, "kind": "sstre-sequence", "id": "checkpoints-turn", "version": 1,
+  "description": "Four headings 90 degrees apart, frozen at each for one capture (image comparison against a reference copy, fixed exposure).",
+  "game": "TFE", "level": "Levels\\03_TombOfRamses.wld",
+  "start": { "player_marker": true, "send_esc_after_start_s": 8 },
+  "mode": "checkpoints", "warmup_s": 6, "exposure": { "fixed": true },
+  "steps": [
+    { "op": "wait", "sec": 6 }, { "op": "mark", "id": "h000" }, { "op": "pause", "sec": 1 },
+    { "op": "turn", "yaw": 45 }, { "op": "wait", "sec": 2 }, { "op": "turn", "yaw": 0 }, { "op": "wait", "sec": 1 }, { "op": "mark", "id": "h090" }, { "op": "pause", "sec": 1 },
+    { "op": "turn", "yaw": 45 }, { "op": "wait", "sec": 2 }, { "op": "turn", "yaw": 0 }, { "op": "wait", "sec": 1 }, { "op": "mark", "id": "h180" }, { "op": "pause", "sec": 1 },
+    { "op": "turn", "yaw": 45 }, { "op": "wait", "sec": 2 }, { "op": "turn", "yaw": 0 }, { "op": "wait", "sec": 1 }, { "op": "mark", "id": "h270" }, { "op": "pause", "sec": 1 }
+  ],
+  "captures": [
+    { "id": "cp0", "at_mark": "h000", "count": 1, "freeze": true }, { "id": "cp1", "at_mark": "h090", "count": 1, "freeze": true },
+    { "id": "cp2", "at_mark": "h180", "count": 1, "freeze": true }, { "id": "cp3", "at_mark": "h270", "count": 1, "freeze": true }
+  ],
+  "determinism": { "replays": 2, "pos_tolerance": 0.001, "heading_tolerance_deg": 0.001 }
+}

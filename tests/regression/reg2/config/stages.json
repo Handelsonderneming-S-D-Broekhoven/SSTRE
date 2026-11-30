@@ -1,0 +1,301 @@
+{
+  "version": 1,
+  "note": "Staged validation model (testing policy section 8). Stages are cumulative by event: a routine change gets S0 (+S1 when runtime code is touched); a relevant merge into an integration branch gets S2 for the touched areas only; S3 (full matrix) is the lead's call at a release candidate. Checks are names of existing or planned tests; 'owner' says whose harness runs it. Level names are public; per-asset data is not. Areas flagged exclusive win over all others (a documentation file named after lights is documentation).",
+  "events": {
+    "change": {
+      "stages": [
+        "S0",
+        "S1-if-runtime"
+      ],
+      "desc": "every commit/PR (CI runs S0; the author runs S1 locally when runtime code changed)"
+    },
+    "merge": {
+      "stages": [
+        "S0",
+        "S1-if-runtime",
+        "S2"
+      ],
+      "desc": "merge into an integration or release branch: S2 for the touched areas"
+    },
+    "release": {
+      "stages": [
+        "S0",
+        "S1",
+        "S2-all",
+        "S3"
+      ],
+      "desc": "release candidate: everything; decided by the lead (testing policy section 1)"
+    }
+  },
+  "stages": {
+    "S0": {
+      "name": "static",
+      "gpu": false,
+      "where": "CI and any machine",
+      "checks": [
+        "REG-STATIC-SUITE",
+        "REG2-UNIT",
+        "GATE05"
+      ]
+    },
+    "S1": {
+      "name": "local smoke",
+      "gpu": true,
+      "where": "reference machine, one GPU-lock ticket, not quiet",
+      "checks": [
+        "REG-LOAD-001",
+        "REG-CRASH-001"
+      ]
+    },
+    "S2": {
+      "name": "targeted GPU validation",
+      "gpu": true,
+      "where": "reference machine, GPU-lock FIFO; quiet only for perf cells",
+      "checks": "per area (see areas)"
+    },
+    "S3": {
+      "name": "full matrix",
+      "gpu": true,
+      "where": "reference machine, lead-scheduled",
+      "checks": [
+        "all active REG tests incl. optional cells",
+        "PERF-CELLS:full-scene-set",
+        "IMG-SEQ:all"
+      ]
+    }
+  },
+  "checks": {
+    "REG-STATIC-SUITE": {
+      "desc": "manifest schema/rules, script parse, defect-to-test cross-check",
+      "kind": "static",
+      "owner": "REG"
+    },
+    "REG2-UNIT": {
+      "desc": "REG2 unit tests (thresholds, comparisons, planner, worker) on synthetic data",
+      "kind": "static",
+      "owner": "REG2"
+    },
+    "GATE05": {
+      "desc": "no asset names/hashes in public text",
+      "kind": "static",
+      "owner": "lead"
+    },
+    "REG-LOAD-001": {
+      "desc": "quick-load keeps the game alive (TFE/TSE, RT and Vulkan cells)",
+      "kind": "hardware",
+      "owner": "REG",
+      "minutes": 4
+    },
+    "REG-CRASH-001": {
+      "desc": "renderer start without crash",
+      "kind": "hardware",
+      "owner": "REG",
+      "minutes": 2
+    },
+    "REG-SAVE-001": {
+      "desc": "save-game layout (static)",
+      "kind": "static",
+      "owner": "REG"
+    },
+    "PERF-CELLS:core": {
+      "desc": "harness v2 cells for the core scene set (frame time, 1% low, CPU/GPU/VRAM) vs the Preview4.1 baseline, compare-perf thresholds",
+      "kind": "hardware",
+      "quiet": true,
+      "owner": "PERF1",
+      "minutes": 15,
+      "status": "planned (scene set = POC-34, baseline = PERF1)"
+    },
+    "PERF-CELLS:light-heavy": {
+      "desc": "the light-heavy cells of EXP-029 (TSE Persepolis checkpoint, TFE Oasis checkpoint, TFE demo 1 RT) vs baseline",
+      "kind": "hardware",
+      "quiet": true,
+      "owner": "PERF1",
+      "minutes": 12,
+      "status": "planned"
+    },
+    "PERF-CELLS:cpu-bound": {
+      "desc": "large-scene CPU-bound cells (TSE 1_3_Teotihuacan, 2_1_Ziggurrat) vs baseline",
+      "kind": "hardware",
+      "quiet": true,
+      "owner": "PERF1",
+      "minutes": 12,
+      "status": "planned"
+    },
+    "IMG-SEQ:static-camera": {
+      "desc": "static-camera sequence, flicker/temporal-stability metrics vs the same-build noise floor",
+      "kind": "hardware",
+      "owner": "REG2+LIGHT6 hook",
+      "minutes": 5,
+      "status": "sequence spec ready, hook build needed"
+    },
+    "IMG-SEQ:checkpoints": {
+      "desc": "frozen deterministic checkpoints, fixed exposure, image comparison vs the accepted reference copy",
+      "kind": "hardware",
+      "owner": "REG2+R1",
+      "minutes": 8,
+      "status": "sequence spec ready"
+    },
+    "IMG-SEQ:moving-camera": {
+      "desc": "deterministic camera path, ghosting/temporal lag vs reference sequence",
+      "kind": "hardware",
+      "owner": "REG2+LIGHT6 hook",
+      "minutes": 6,
+      "status": "sequence spec ready, hook build needed"
+    },
+    "IMG-SEQ:ui-resolutions": {
+      "desc": "menu layouts at the six POC-87 resolutions, image comparison",
+      "kind": "hardware",
+      "owner": "UI1+REG2",
+      "minutes": 6,
+      "status": "planned"
+    }
+  },
+  "areas": {
+    "render-path": {
+      "globs": [
+        "Engine/Raytracing/**",
+        "Engine/Graphics/**",
+        "Engine/Rendering/**",
+        "**/RTGL1/**",
+        "**/Shaders/**",
+        "**/*.glsl",
+        "**/*.frag",
+        "**/*.vert",
+        "**/*.comp",
+        "**/*.rgen",
+        "**/*.rchit",
+        "**/*.rmiss",
+        "**/*.rahit",
+        "**/*.rint"
+      ],
+      "runtime": true,
+      "S2": [
+        "PERF-CELLS:core",
+        "IMG-SEQ:checkpoints",
+        "IMG-SEQ:static-camera"
+      ]
+    },
+    "lights": {
+      "globs": [
+        "**/*Light*",
+        "**/*Shadow*",
+        "**/*Exposure*"
+      ],
+      "runtime": true,
+      "S2": [
+        "PERF-CELLS:light-heavy",
+        "IMG-SEQ:checkpoints",
+        "IMG-SEQ:static-camera",
+        "IMG-SEQ:moving-camera"
+      ]
+    },
+    "geometry": {
+      "globs": [
+        "Engine/Brushes/**",
+        "Engine/Models/**",
+        "Engine/Terrain/**",
+        "**/*Geometry*",
+        "**/*Mesh*",
+        "**/*Sector*"
+      ],
+      "runtime": true,
+      "S2": [
+        "PERF-CELLS:cpu-bound",
+        "PERF-CELLS:core",
+        "IMG-SEQ:checkpoints"
+      ]
+    },
+    "effects-particles": {
+      "globs": [
+        "**/*Particle*",
+        "**/*Effect*",
+        "**/*Translucen*",
+        "**/*Fog*",
+        "**/*Bloom*"
+      ],
+      "runtime": true,
+      "S2": [
+        "PERF-CELLS:core",
+        "IMG-SEQ:checkpoints",
+        "IMG-SEQ:moving-camera"
+      ]
+    },
+    "ui": {
+      "globs": [
+        "SeriousSam/Menu*",
+        "GameMP/*Menu*",
+        "**/*Font*",
+        "**/*Gui*",
+        "**/*Menu*"
+      ],
+      "runtime": true,
+      "S2": [
+        "IMG-SEQ:ui-resolutions"
+      ]
+    },
+    "loading-saves": {
+      "globs": [
+        "Engine/Base/Stream*",
+        "Engine/Network/**",
+        "Engine/World/**",
+        "**/*SaveGame*",
+        "**/*Persist*",
+        "GameMP/Game.cpp"
+      ],
+      "runtime": true,
+      "S2": [
+        "REG-LOAD-001",
+        "REG-CRASH-001"
+      ]
+    },
+    "assets-pipeline": {
+      "globs": [
+        "**/recipes/**",
+        "**/*.recipe.*",
+        "AssetCompiler/**",
+        "Remaster-Toolkit/**"
+      ],
+      "runtime": false,
+      "S2": [
+        "IMG-SEQ:checkpoints"
+      ]
+    },
+    "harness-tests": {
+      "globs": [
+        "tests/regression/**",
+        "tools/benchmark/**",
+        "tools/tests/**"
+      ],
+      "runtime": false,
+      "S2": [],
+      "exclusive": true
+    },
+    "docs-meta": {
+      "globs": [
+        "docs/**",
+        "**/*.md",
+        "schemas/**",
+        ".github/**",
+        "LICENSES/**",
+        "REUSE.toml",
+        "scripts/**"
+      ],
+      "runtime": false,
+      "S2": [],
+      "exclusive": true
+    }
+  },
+  "unknown_code": {
+    "globs": [
+      "**/*.cpp",
+      "**/*.c",
+      "**/*.h",
+      "**/*.hpp",
+      "**/*.cs",
+      "**/*.vcxproj",
+      "**/CMakeLists.txt",
+      "**/*.es"
+    ],
+    "note": "Source code that matches no area runs S1 and asks the lead for an area assignment; it never silently skips validation, and never escalates to S2 on its own."
+  }
+}

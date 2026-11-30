@@ -1,0 +1,10 @@
+{
+  "schema_version": 1, "kind": "sstre-sequence", "id": "static-camera-temporal", "version": 1,
+  "description": "Camera stands still for 20 s after a 6 s warm-up; 400 captures at the present rate for flicker and temporal-stability metrics.",
+  "game": "TSE", "level": "Levels\\LevelsMP\\1_1_Palenque.wld",
+  "start": { "player_marker": true, "send_esc_after_start_s": 8 },
+  "mode": "static-camera", "warmup_s": 6, "exposure": { "fixed": true },
+  "steps": [ { "op": "wait", "sec": 6 }, { "op": "mark", "id": "cap0" }, { "op": "wait", "sec": 20 }, { "op": "mark", "id": "end" } ],
+  "captures": [ { "id": "still", "at_mark": "cap0", "count": 400, "interval_ms": 0 } ],
+  "determinism": { "replays": 2, "pos_tolerance": 0.001, "heading_tolerance_deg": 0.001 }
+}

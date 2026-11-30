@@ -96,6 +96,31 @@ def main() -> int:
     else:
         warns.append("docs/rendering-defects.md not found: defect ids not cross-checked")
 
+    # REG2 layer (M1): schemas valid, examples valid, config JSON loads and is synthetic (GATE-05)
+    reg2 = suite / "reg2"
+    if reg2.is_dir():
+        for sf in sorted((reg2 / "schemas").glob("*.json")):
+            try:
+                jsonschema.Draft202012Validator.check_schema(json.loads(sf.read_text(encoding="utf-8")))
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"reg2/schemas/{sf.name}: {str(e)[:160]}")
+        for ex in sorted((reg2 / "examples").glob("*.sequence.json")):
+            doc = json.loads(ex.read_text(encoding="utf-8"))
+            sch = json.loads((reg2 / "schemas" / "sequence.schema.json").read_text(encoding="utf-8"))
+            for e in jsonschema.Draft202012Validator(sch).iter_errors(doc):
+                errors.append(f"reg2/examples/{ex.name}: {e.message[:160]}")
+        for cf in sorted((reg2 / "config").glob("*.json")) + sorted((reg2 / "examples").glob("*.json")):
+            txt = cf.read_text(encoding="utf-8")
+            try:
+                json.loads(txt)
+            except ValueError as e:
+                errors.append(f"reg2/{cf.parent.name}/{cf.name}: invalid JSON: {e}")
+            if re.search(r"[A-Za-z]:\\\\", txt) or re.search(r"[0-9a-fA-F]{32,}", txt):
+                errors.append(f"reg2/{cf.parent.name}/{cf.name}: drive path or hash-like string (GATE-05)")
+        for pf in sorted(reg2.rglob("*.py")):
+            if b"Signed-off-by" in pf.read_bytes():
+                errors.append(f"{pf.relative_to(root).as_posix()}: Signed-off-by is never used in this project")
+
     # script hygiene
     nps = 0
     for f in sorted(suite.rglob("*.ps1")):

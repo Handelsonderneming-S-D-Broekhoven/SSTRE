@@ -11,6 +11,7 @@
 # Output: <SSTRE_REG_ROOT>\results\<run>\results.json, one 'RESULT' line per test/cell, a final 'REG-DONE' line (job marker),
 # ledger entries (track REG). Exit code 0 = every assertion outcome as expected and no invalid run; 1 otherwise.
 # Heuristic tests are reported as ADVISORY and never change the exit code.
+# Also writes <run> run-result.json (REG2 schema, provenance); -NoReg2 skips it.
 param(
   [string]$Select = 'all',
   [ValidateSet('all', 'static', 'hardware')][string]$Kind = 'all',
@@ -22,6 +23,7 @@ param(
   [switch]$List,
   [switch]$NoLock,
   [switch]$NoLedger,
+  [switch]$NoReg2,
   [string]$Owner = 'REG',
   [string]$Stage = 'dev',
   [string]$Manifest = '',
@@ -190,6 +192,15 @@ if ($hw.Count -and -not $NoLock) {
 } else { & $body }
 
 $results | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $outDir 'results.json') -Encoding utf8
+# REG2 (M1): the same results as a run-result document with provenance (reg2/schemas/run-result.schema.json). Advisory; never changes the exit code.
+if (-not $NoReg2) {
+  try {
+    $py = (Get-Command python -ErrorAction Stop).Source
+    $code = "import sys; sys.path.insert(0, sys.argv[1]); from reg2.cli import main; sys.exit(main(sys.argv[2:]))"
+    $lab = if ($revBase) { $revBase } else { 'unlabelled' }
+    & $py -I -c $code $here convert-reg --results (Join-Path $outDir 'results.json') --run-id $runId --label $lab --out (Join-Path $outDir 'run-result.json') 2>&1 | ForEach-Object { "  reg2: $_" }
+  } catch { "  reg2: run-result not written ($($_.Exception.Message))" }
+}
 $assertBad = @($results | Where-Object { $_.class -eq 'assertion' -and $_.outcome -eq 'UNEXPECTED' }).Count
 $inv = @($results | Where-Object { $_.verdict -eq 'invalid' }).Count
 $advBad = @($results | Where-Object { $_.class -eq 'heuristic' -and $_.outcome -eq 'UNEXPECTED' }).Count

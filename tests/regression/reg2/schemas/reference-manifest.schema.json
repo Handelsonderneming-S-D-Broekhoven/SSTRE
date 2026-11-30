@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/tests/regression/reg2/schemas/reference-manifest.schema.json",
+  "title": "SSTRE REG2 reference manifest",
+  "description": "Versioned inventory of an accepted, immutable reference build (for example 0.1.0-preview4.1). The instance is LOCAL ONLY (it lists file hashes of a build that contains user-supplied game data); only this schema is published. A reference is never written to; test runtimes are verified copies.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "reference_id", "manifest_version", "build_label", "created_utc", "hash_algo", "immutable", "files"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "kind": { "const": "sstre-reference-manifest" },
+    "reference_id": { "type": "string", "pattern": "^ref-[a-z0-9][a-z0-9.-]{1,40}$" },
+    "manifest_version": { "type": "integer", "minimum": 1, "description": "Bumped whenever the file list or any hash changes (never edited in place; a new version is a new file)." },
+    "supersedes": { "type": "string" },
+    "build_label": { "type": "string" },
+    "created_utc": { "type": "string" },
+    "accepted_by": { "type": "string", "description": "Pointer to the acceptance record (a status file name or decision id), not a path to private data." },
+    "hash_algo": { "const": "sha256" },
+    "immutable": { "const": true },
+    "source_listing_sha256": { "type": "string", "description": "Hash of the accepted checksum listing this manifest was derived from." },
+    "path_prefix": { "type": "string", "description": "Prefix a copy may carry in front of the manifest paths (for example a per-game folder)." },
+    "mutable_globs": { "type": "array", "items": { "type": "string" },
+      "description": "Paths the game itself writes in a runtime copy (logs, temp, persisted settings). Ignored as 'extra'; a hash change there is reported as mutable-changed, never as corruption. The harness restores persisted settings before each run (REG-ISO-001)." },
+    "file_count": { "type": "integer", "minimum": 0 },
+    "total_bytes": { "type": "integer", "minimum": 0 },
+    "files": {
+      "type": "array",
+      "items": { "type": "object", "additionalProperties": false, "required": ["path", "sha256"],
+        "properties": { "path": { "type": "string" }, "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }, "size": { "type": "integer", "minimum": 0 } } }
+    }
+  }
+}
