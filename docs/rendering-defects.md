@@ -624,7 +624,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Kind | engine |
 | Severity | S1 |
 | Suspected layer | engine (savegame load path) [ASM]. |
-| Confirmed root cause | not yet recorded in full; the fix is validated at runtime (see Evidence) |
+| Confirmed root cause | Use-after-free of the RT translucent-brush cache (introduced with the FXT translucent-brush path) after a same-level quickload: the cached scene was kept across the load because the level name did not change, and `SceneBrushes::UploadRasterizedTranslucent` then touched freed brush and animation objects (crash in `CAnimObject::FrameInTime`). Fix: the scene is marked stale when the game stops and is rebuilt on the next `ProcessWorld` (SSRT, TFE and TSE). Verified by crash-dump stack and source; runtime repro with the shipped DLL, no crash with the fix. |
 | Evidence 2026-11-30 | Runtime validation: with the DLL as shipped in Preview4 the crash reproduced in TSE RT and TSE-Classic RT; with the fix it did not. Vulkan is unaffected. TFE did not reproduce. Per-asset evidence stays local. |
 | Owner track / POC | LOAD, POC-128 |
 | Status | fix validated (2026-11-30); goes into Preview4.1 |
