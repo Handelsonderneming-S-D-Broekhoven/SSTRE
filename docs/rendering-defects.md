@@ -54,12 +54,13 @@ Side exits: `deferred` (to Preview4 or a later stage, with reason), `wont-fix` (
 | [RDF-020](#rdf-020-flashlight-hint-shown-in-tfe-rt-although-tfe-has-no-flashlight-binding) | Flashlight hint shown in TFE RT without a binding | TFE | RT | engine | S3 | triaged | engine-other | — |
 | [RDF-021](#rdf-021-blue-light-beam-effect-at-the-end-of-the-tse-3_3-corridor-missing-in-rt) | Blue light-beam effect missing in RT (TSE 3_3) | TSE | RT | engine | S3 | triaged | FXT (R1 proposal) | POC-80 |
 | [RDF-022](#rdf-022-tse-2_1-marker-1-renders-black-in-rt) | TSE `2_1` marker 1 renders black in RT | TSE | RT | engine (RT layer) [ASM] | S2 | new | LIGHT | POC-76 |
-| [RDF-023](#rdf-023-rt-too-dark-during-the-tfe-01-opening-storm) | RT too dark during the TFE 01 opening storm (owner retest of Preview4) | TFE | RT | engine (RT layer) [ASM] | S2 | triaged | SKY | POC-127 |
-| [RDF-024](#rdf-024-rt-sky-trailing-and-ghosting-in-tfe-01) | RT sky trailing and ghosting in TFE 01 (owner retest of Preview4) | TFE | RT | engine (RT layer) [ASM] | S3 | new | SKY | POC-127 |
-| [RDF-025](#rdf-025-rt-brightness-flicker-and-pumping) | RT brightness flicker and pumping (owner retest of Preview4) | TFE (TSE to check) | RT | engine (RT layer) [ASM] | S3 | open (EXP-033: no pumping with a static camera) | LIGHT5 | POC-131 |
-| [RDF-026](#rdf-026-loading-a-savegame-crashes) | Loading a savegame crashes (owner retest of Preview4) | TSE (TFE to check) | RT; other launchers to check | engine | S1 | fix validated | LOAD | POC-128 |
+| [RDF-023](#rdf-023-rt-too-dark-during-the-tfe-01-opening-storm) | RT too dark during the TFE 01 opening storm (owner retest of Preview4) | TFE | RT | engine (RT layer) [ASM] | S2 | fixed in 0.1.0-preview4.1, pending owner retest | SKY | POC-127 |
+| [RDF-024](#rdf-024-rt-sky-trailing-and-ghosting-in-tfe-01) | RT sky trailing and ghosting in TFE 01 (owner retest of Preview4) | TFE | RT | engine (RT layer) [ASM] | S3 | fixed in 0.1.0-preview4.1, pending owner retest | SKY | POC-127 |
+| [RDF-025](#rdf-025-rt-brightness-flicker-and-pumping) | RT brightness flicker and pumping (owner retest of Preview4) | TFE (TSE to check) | RT | engine (RT layer) [ASM] | S3 | open (EXP-033, EXP-034: exposure ruled out; owner question open) | LIGHT5 | POC-131 |
+| [RDF-026](#rdf-026-loading-a-savegame-crashes) | Loading a savegame crashes (owner retest of Preview4) | TSE (TFE to check) | RT; other launchers to check | engine | S1 | fixed in 0.1.0-preview4.1, pending owner retest | LOAD | POC-128 |
 | [RDF-027](#rdf-027-saving-impossible-as-shipped-missing-savegame-subfolders) | Saving impossible as shipped: missing savegame subfolders (owner retest of Preview4) | TFE, TSE | all | packaging | S2 | fixed | LOAD (packaging) | POC-130 |
-| [RDF-028](#rdf-028-foliage-and-cut-out-planes-look-wrong) | Foliage and cut-out planes look wrong (owner retest of Preview4) | to establish | to establish | to establish (assets or RT layer) | S3 | fixes F2 + F3 approved for 4.1 | FOL, FOL2 | POC-129 |
+| [RDF-028](#rdf-028-foliage-and-cut-out-planes-look-wrong) | Foliage and cut-out planes look wrong (owner retest of Preview4) | to establish | to establish | to establish (assets or RT layer) | S3 | F2 + F3 in 4.1; F1 + alpha correction planned for Preview5 | FOL, FOL2, FOL3 | POC-129, POC-137 |
+| [RDF-029](#rdf-029-rt-visible-sky-ignores-the-se-blending-shade-layer) | RT visible sky ignores the SE blending shade layer (EXP-031) | TFE | RT | engine (RT layer, sky upload) | S3 minor | open; not a Preview4.1 blocker | SKY (follow-up) | POC-127 |
 
 ## Entry template
 
@@ -568,7 +569,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Suspected layer | [ASM] exposure adaptation or storm shading in the RT layer. |
 | Confirmed root cause | not yet (observation only) |
 | Owner track / POC | SKY, POC-127 |
-| Status | triaged (2026-11-30) |
+| Status | fixed in 0.1.0-preview4.1 (`srt_iAnimatedBlendMode 1`), pending owner retest (2026-11-30); not closed |
 | Links | RDF-001, RDF-013, [#56](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/issues/56) (P3-2), LIGHT3 exposure mode (EXP-020c), FXT2 storm-shade hook (EXP-021b), EXP-031 (draft). Candidate blocker for Preview4.1 |
 
 ### RDF-024: RT sky trailing and ghosting in TFE 01
@@ -587,8 +588,9 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Suspected layer | [ASM, unverified] temporal accumulation, denoiser or upscaler on sky pixels without valid motion vectors. |
 | Confirmed root cause | not yet |
 | Owner track / POC | SKY, POC-127 |
-| Status | new (2026-11-30) |
-| Links | RDF-023, EXP-031 (draft) |
+| Evidence 2026-11-30 | EXP-031 ([PR #95](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/pull/95)): the fix is the setting `srt_iSkyLayerOrder 1` in 0.1.0-preview4.1. RTGL1 upstream candidate (EXP-031): clear the sky albedo before the sky pass. |
+| Status | fixed in 0.1.0-preview4.1 (`srt_iSkyLayerOrder 1`), pending owner retest (2026-11-30); not closed |
+| Links | RDF-023, RDF-029, EXP-031 |
 
 ### RDF-025: RT brightness flicker and pumping
 
@@ -606,9 +608,10 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Suspected layer | [ASM] exposure adaptation. |
 | Confirmed root cause | not yet |
 | Evidence 2026-11-30 | EXP-033 ([PR #85](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/pull/85)) shows no brightness pumping with a static camera. The barrier fix is FPS-neutral and is not shown to fix the pumping. The motion cases (the owner's reproduction) are blocked by input injection and remain untested. |
+| Evidence 2026-11-30 (EXP-034) | Exposure is ruled out. The main measured effect is an interior settle after movement (RTGL1 temporal accumulation suspected). Rare single-frame events while turning were seen and did not reproduce. This is not yet shown to match the owner's observation (owner question DEC-20261130-07 is open). The RTGL1 histogram barrier correctness fix in Preview4.1 is not an RDF-025 fix. |
 | Owner track / POC | LIGHT5, POC-131 (moved from SKY on 2026-11-30) |
 | Status | open (2026-11-30); not a Preview4.1 blocker |
-| Links | RDF-023, EXP-020c, EXP-033 |
+| Links | RDF-023, EXP-020c, EXP-033, EXP-034 ([PR #97](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/pull/97)) |
 
 ### RDF-026: Loading a savegame crashes
 
@@ -627,7 +630,7 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Confirmed root cause | Use-after-free of the RT translucent-brush cache (introduced with the FXT translucent-brush path) after a same-level quickload: the cached scene was kept across the load because the level name did not change, and `SceneBrushes::UploadRasterizedTranslucent` then touched freed brush and animation objects (crash in `CAnimObject::FrameInTime`). Fix: the scene is marked stale when the game stops and is rebuilt on the next `ProcessWorld` (SSRT, TFE and TSE). Verified by crash-dump stack and source; runtime repro with the shipped DLL, no crash with the fix. |
 | Evidence 2026-11-30 | Runtime validation: with the DLL as shipped in Preview4 the crash reproduced in TSE RT and TSE-Classic RT; with the fix it did not. Vulkan is unaffected. TFE did not reproduce. Per-asset evidence stays local. |
 | Owner track / POC | LOAD, POC-128 |
-| Status | fix validated (2026-11-30); goes into Preview4.1 |
+| Status | fixed in 0.1.0-preview4.1, pending owner retest (2026-11-30); not closed |
 | Links | Candidate blocker for Preview4.1. RDF-027 is the separate packaging cause of failed saving |
 
 ### RDF-027: Saving impossible as shipped: missing savegame subfolders
@@ -666,5 +669,26 @@ Copy for each new defect. Fields follow directive §7. Unknown fields say "unkno
 | Confirmed root cause | not yet |
 | Decision 2026-11-30 | The owner approved fixes F2 and F3 for Preview4.1 (track FOL2). |
 | Owner track / POC | FOL, FOL2, POC-129 |
-| Status | fixes F2 + F3 approved for Preview4.1 (2026-11-30) |
-| Links | POC-123, EXP-032 (draft) |
+| Decision 2026-11-30 (second) | DEC-20261130-05 = B: the colour-only ringing clamp F3 stays in 4.1; a conservative alpha-channel ringing correction goes to Preview5, with a pack rebuild and an A/B of cut-out coverage and performance. DEC-20261130-06 = A: F1 footprint-matched alpha-test LOD goes to Preview5 (track FOL3, POC-137), validated independently and together with the alpha correction. F5 thin-surface lighting stays planned for M2. |
+| Evidence 2026-11-30 | EXP-032b ([PR #96](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/pull/96)): F2 (`srt_iAlphaTestMode 1`) and F3 (colour ringing clamp) are in 0.1.0-preview4.1 with a small visible gain. |
+| Status | F2 + F3 in 0.1.0-preview4.1, pending owner retest; F1 + alpha correction planned for Preview5 |
+| Links | POC-123, POC-137, EXP-032, EXP-032b |
+
+### RDF-029: RT visible sky ignores the SE blending shade layer
+
+| Field | Value |
+|---|---|
+| ID | RDF-029 |
+| Reported | 2026-11-30, found by EXP-031 ([PR #95](https://github.com/Handelsonderneming-S-D-Broekhoven/SSTRE/pull/95)) |
+| Reproduction | TFE `01_Hatshepsut`, RT, facing the open sky. |
+| Campaign | TFE |
+| Renderer | RT |
+| Symptoms | The RT visible sky ignores the SE blending shade layer. The TFE 01 storm sky and cliffs look brighter in RT than in raster (mean grey 66 vs 46 facing the open sky). |
+| Scope | RT only; other levels not yet checked [ASM]. |
+| Kind | engine (RT layer, sky upload) |
+| Severity | S3 minor |
+| Suspected layer | the sky upload in the engine does not apply the shade layer. |
+| Confirmed root cause | not yet; candidate fix is engine-side in the sky upload |
+| Owner track / POC | SKY (follow-up), POC-127 |
+| Status | open (2026-11-30); not a Preview4.1 blocker |
+| Links | RDF-023, RDF-024, EXP-031 |
