@@ -1,6 +1,6 @@
 # EXP-034: RT micro-flicker in interiors, and a deterministic input test hook (RDF-025, M0.1 LIGHT6)
 
-Status: research result 2026-11-30. Follow-up of EXP-033 (static camera). Owner decision DEC-20261130-01.
+Status: research result 2026-11-30 (complete for this stage). Follow-up of EXP-033 (static camera). Owner decision DEC-20261130-01.
 
 ## Question
 The owner sees very small, brief brightness flickers in TSE interiors, possibly also elsewhere. No level or
@@ -64,7 +64,8 @@ measure motion because scripted controls never reach the player.
   standing player turns its viewpoint, heading included, and the heading moves into the body only while it
   translates. The command was applied in full; the log showed only the body part [SRC]. Disabling input prescan
   changed nothing, so the turn itself is correct. Since 2c999cdf the log also reports `view_h` (body plus viewpoint
-  heading). Verifying it in the game is pending ticket T3.
+  heading). In the game, a 45 deg/s turn for 2 s logs `view_h` 89.9999 deg from 180 (exactly 90 deg) while the body
+  heading shows 45 deg.
 
 ## Results [EXP]
 Weapon-free upper half, distinct frames; steps are log2 luma per frame.
@@ -75,6 +76,8 @@ Weapon-free upper half, distinct frames; steps are log2 luma per frame.
 | TFE 03 still | 0.001 | 0 / 0 | clamp |
 | TFE 03 turning | 0.021-0.025 (content) | 0 / 0 | clamp, p2p 0.000 |
 | TFE 03 first 0.5 s after motion stops | 0.012-0.015 | 0 / 0 | clamp, p2p 0.000 |
+| TSE 1_2 m2 / 3_1 m2 holds (3 runs) | 0.008-0.014 (settle) | 0 / 0 | clamp, p2p 0.000 |
+| TSE 1_2 m2 / 3_1 m2 turning | 0.012-0.019 (content) | 0-1.36 / 0-0.17 | clamp, p2p <= 0.049 |
 | TFE 06 exterior, all segments | <= 0.006 | 0 / 0 | EV 1.89, p2p <= 0.025 |
 | Fire (all scenes, weapon shown or hidden) | up to 2.5 EV | muzzle flash | unchanged |
 
@@ -82,20 +85,23 @@ Weapon-free upper half, distinct frames; steps are log2 luma per frame.
    firing. In the exterior it moves by at most 0.025 EV while turning. The EXP-033 conclusion carries over to
    motion, and the barrier fix changes nothing measurable (TSE 2_1, fix variant).
 2. **Temporal reconstruction settle, a reproducible "breathing" after movement.** After any motion stops, the
-   weapon-free image of TFE 03 settles 0.3-0.5 EV darker within about 1.5 s. The same view right after strafing
-   back is 0.5 EV brighter than its converged value. The per-frame jitter decays at the same time, from 0.014 to
-   0.0001 EV rms per frame. TSE 2_1 shows the same pattern at 0.09-0.18 EV; the sunlit exterior shows none (within 0.003 EV).
-   Measured as the first 0.4 s after a hold starts minus 2.4-2.9 s later, all three holds: TFE 03 +0.50 to +0.56 EV,
-   TSE 2_1 +0.09 to +0.18 EV in every variant (two replays, weapon hidden, mode 1, barrier fix, FSR), TFE 06
-   -0.003 to +0.002 EV. The
-   effect is identical with the weapon hidden, with FSR on, with the barrier fix and with fixed exposure (the probe
+   weapon-free image of a dim interior settles darker within about 1.5-2 s, and the per-frame jitter decays with it,
+   from 0.010-0.017 to 0.0001-0.0013 EV rms per frame. Measured as the mean of the first 0.4 s of a hold minus the mean
+   2.4-2.9 s later, over all three holds per run:
+   - TSE 1_2 m2: +0.64 to +0.91 EV.
+   - TSE 3_1 m2: +0.49 to +0.58 EV (two replays agree within 0.02 EV).
+   - TFE 03 m8: +0.50 to +0.56 EV. The same view right after strafing back is 0.5 EV brighter than its converged value.
+   - TSE 2_1 m3: +0.09 to +0.18 EV in every variant (two replays, weapon hidden, mode 1, barrier fix, FSR).
+   - TFE 06 m2, sunlit exterior: -0.003 to +0.002 EV, i.e. none.
+   The effect is identical with the weapon hidden, with FSR on, with the barrier fix and with fixed exposure (the probe
    stays constant). It comes from the image before exposure: RTGL1's A-SVGF temporal accumulation, whose diffuse
    history grows up to 256 frames and is reset by the antilag gradients when the view changes
    (`CmSVGFTemporalAccumulation.comp`) [SRC]. With a short history the image is noisier and biased brighter in
    these dim, legacy-light-lit interiors. Which lighting term carries the bias (direct many-light sampling or
    indirect) is not isolated.
 3. **Brief events are rare and not reproducible.** Single-frame deviations of 0.01-0.08 EV occur 0-0.34 times per
-   second while turning in TSE 2_1. Identical replays do not show them at the same moment. They involve 4-10 of the
+   second while turning in TSE 2_1, and up to 1.36 per second in TSE 3_1 (rarely above 0.05 EV). Identical replays do not
+   show them at the same moment. They involve 4-10 of the
    16 grid cells, so they are spatially broad. They do not occur when still or holding, nor in TFE 03 or TFE 06.
    They are compatible with denoiser noise on disocclusion; capture timing is excluded (see 4).
 4. **Capture artifacts excluded.** Duplicate captures of one presented frame reproduce every region value exactly
@@ -104,9 +110,10 @@ Weapon-free upper half, distinct frames; steps are log2 luma per frame.
    The whole-frame idle sway reported in EXP-033 is excluded by the weapon-free region.
 
 ## Not covered / invalid
-- TSE 1_2 and 3_1 runs from the level start were invalid: the game logged "stopping game" right after the start
-  autosave and the hook ended with `level-end`. A hook-off control and runs from a player marker are queued as
-  ticket T3 and still open.
+- TSE 1_2 and 3_1 runs from the level start (no marker) were invalid: game time never advanced (the hook timeline
+  stayed at 0.3 s for 44 s), because the start of those levels holds the game in the NETRICSA screen. This also happens
+  with the shipped Game DLL and with the hook compiled in but off, so it is not a hook defect. Both levels were measured
+  from player marker 2 instead.
 - One NVIDIA GPU. The capture rate is below the presentation rate in TFE (about 70 captures/s), so single-frame
   events can be missed there.
 
@@ -114,7 +121,7 @@ Weapon-free upper half, distinct frames; steps are log2 luma per frame.
 - No Preview4.1 code change: no exposure, barrier or viewmodel fix is indicated by the measurements.
 - If the owner's flicker is the post-motion breathing, it belongs to the denoiser's temporal behaviour. A follow-up
   in RTGL1 would test history-length/antilag tuning or a bias check of the sampling at short history, measured with
-  the hook (TFE 03 m8 is the clearest repro). That is a renderer-quality item, not a regression.
+  the hook (TSE 1_2 m2 and TFE 03 m8 are the clearest repros). That is a renderer-quality item, not a regression.
 - Owner question: does the flicker show while moving or right after stopping (fits finding 2), or also with the
   camera completely still (no evidence for that)?
 - Keep the test hook on `m01/testhook` as a development tool. REG can reuse the script and log contract.
